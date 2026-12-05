@@ -1,0 +1,23 @@
+/* Only used by the standalone build (outside the File host). */
+body {
+    margin: 0;
+    background: #0b100e;
+    padding: 12px;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+.file-card {
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.sq-closing {
+    margin: 0;
+    padding: 4px 2px 6px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.8;
+    color: var(--sq-ink-2);
+    font-family: "Cairo", "Noto Kufi Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+}

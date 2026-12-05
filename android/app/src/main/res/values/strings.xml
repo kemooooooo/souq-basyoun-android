@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">سوق بسيون</string>
+    <string name="title_activity_main">سوق بسيون</string>
+    <string name="package_name">com.souqbasyoun.app</string>
+    <string name="custom_url_scheme">com.souqbasyoun.app</string>
+</resources>

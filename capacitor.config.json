@@ -1,0 +1,12 @@
+{
+  "appId": "com.souqbasyoun.app",
+  "appName": "سوق بسيون",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0f1613"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
