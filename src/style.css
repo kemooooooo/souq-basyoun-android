@@ -1122,3 +1122,5 @@
 .sq-maker p { font-size: 14.5px; line-height: 2; margin: 0 0 8px; padding-bottom: 2px; }
 .sq-admin-tabs { grid-template-columns: repeat(3, 1fr); }
 @media (min-width: 420px) { .sq-admin-tabs { grid-template-columns: repeat(6, 1fr); } }
+
+.sq-contact { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; border: 1px solid var(--sq-wa); color: var(--sq-wa) !important; font-size: 14px; font-weight: 700; }

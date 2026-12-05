@@ -15,8 +15,8 @@ export async function readJson(env, key, fallback) {
 // Fields added later (about) fall back to the seed when an older saved copy lacks them.
 export const readContent = async (env) => {
     const saved = await readJson(env, 'content', null);
-    if (!saved) return { announcement: seed.announcement, about: seed.about, posts: seed.posts, drivers: seed.drivers, shopsHidden: [], shopPhones: {} };
-    return { ...saved, about: saved.about || seed.about };
+    if (!saved) return { contact: seed.contact, announcement: seed.announcement, about: seed.about, posts: seed.posts, drivers: seed.drivers, shopsHidden: [], shopPhones: {} };
+    return { ...saved, about: saved.about || seed.about, contact: saved.contact || seed.contact };
 };
 export const readShops = (env) => readJson(env, 'shops', []);
 
@@ -57,12 +57,15 @@ export async function requireAdmin(env, req) {
     return null;
 }
 
+export const latinDigits = (s) =>
+    String(s).replace(/[\u0660-\u0669]/g, (x) => String(x.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (x) => String(x.charCodeAt(0) - 0x6f0)).replace(/\u066b/g, '.').replace(/\u066c/g, ',');
+
 export function cleanText(v, max) {
-    return String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+    return latinDigits(String(v ?? '')).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
 export function toIntl(input) {
-    const d = String(input || '').replace(/[^0-9]/g, '');
+    const d = String(input || '').replace(/[\u0660-\u0669]/g, (x) => String(x.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (x) => String(x.charCodeAt(0) - 0x6f0)).replace(/[^0-9]/g, '');
     if (/^01[0125][0-9]{8}$/.test(d)) return '20' + d.slice(1);
     if (/^201[0125][0-9]{8}$/.test(d)) return d;
     return null;

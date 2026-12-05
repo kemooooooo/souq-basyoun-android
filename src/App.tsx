@@ -70,15 +70,15 @@ function InstallBar() {
     return null;
 }
 
-const AR = '٠١٢٣٤٥٦٧٨٩';
-const ar = (value: string | number) => String(value).replace(/[0-9]/g, (digit) => AR[Number(digit)]);
-const CHECKED = '٥ ديسمبر ٢٠٢٦';
+// Numbers are always Latin 0-9, formatted explicitly (never through the browser locale).
+const ar = (value: string | number) => String(value);
+const CHECKED = '5 ديسمبر 2026';
 
 const catOf = (key: string) => categories.find((item) => item.key === key);
 const is24 = (text: string) => text.includes('مدار 24');
-const cleanHours = (text: string) => text.replace('نعمل على مدار 24 ساعة', '٢٤ ساعة');
+const cleanHours = (text: string) => text.replace('نعمل على مدار 24 ساعة', '24 ساعة');
 const toLatin = (text: string) =>
-    text.replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/([0-9])([صم])/g, '$1 $2');
+    text.replace(/[0-9]/g, (digit) => String('0123456789'.indexOf(digit))).replace(/([0-9])([صم])/g, '$1 $2');
 
 function TimeText({ text }: { text: string }) {
     const parts = toLatin(text).split(' إلى ');
@@ -87,7 +87,7 @@ function TimeText({ text }: { text: string }) {
             {parts.map((part, index) => (
                 <React.Fragment key={index}>
                     {index > 0 ? ' إلى ' : null}
-                    <span dir="ltr" className="sq-time">{part}</span>
+                    <span dir="rtl" className="sq-time">{part}</span>
                 </React.Fragment>
             ))}
         </>
@@ -101,7 +101,7 @@ function hoursLine(shop: Shop) {
     if (!shop.hours) return null;
     const values = Object.values(shop.hours);
     if (values.length === 7 && values.every((value) => value === values[0])) {
-        if (is24(values[0])) return 'مفتوح ٢٤ ساعة يوميًا';
+        if (is24(values[0])) return 'مفتوح 24 ساعة يوميًا';
         return <span>يوميًا <TimeText text={cleanHours(values[0])} /></span>;
     }
     return null;
@@ -502,7 +502,7 @@ function AddShop() {
                 </label>
                 <label>
                     المنطقة أو العلامة
-                    <input value={area} onChange={(event) => setArea(event.target.value)} placeholder="مثال: شارع ٢٣ يوليو، أمام البريد" />
+                    <input value={area} onChange={(event) => setArea(event.target.value)} placeholder="مثال: شارع 23 يوليو، أمام البريد" />
                 </label>
                 <label className="sq-hp" aria-hidden="true">
                     الموقع
@@ -564,7 +564,9 @@ function Tabs() {
 
 const fmtDate = (iso: string) => {
     const d = new Date(iso + 'T12:00:00');
-    return isNaN(d.getTime()) ? iso : d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+    if (isNaN(d.getTime())) return iso;
+    const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
 };
 
 function Blog() {
@@ -655,6 +657,17 @@ function Pages() {
     return <Directory />;
 }
 
+function ContactLink() {
+    const { contact } = useContent();
+    if (!contact.wa) return null;
+    const href = `https://wa.me/${contact.wa}?text=${encodeURIComponent('السلام عليكم، جاي من تطبيق سوق بسيون. ')}`;
+    return (
+        <a className="sq-contact" href={href} target="_blank" rel="noopener noreferrer">
+            تواصل مع إدارة سوق بسيون على واتساب
+        </a>
+    );
+}
+
 export function App() {
     const [content, setContent] = useState<Content>(bakedContent);
     React.useEffect(() => {
@@ -675,6 +688,7 @@ export function App() {
                         <Pages />
 
                         <Tabs />
+                        <ContactLink />
                         <Closing>نسخة أولى من الدليل. البيانات من خرائط جوجل، اتشيكت {CHECKED}.</Closing>
                     </div>
                 </FileCard>

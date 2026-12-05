@@ -18,7 +18,10 @@ export type Announcement = { show: boolean; title: string; text: string };
 
 export type About = { show: boolean; title: string; text: string };
 
+export type Contact = { wa: string };
+
 export type Content = {
+    contact: Contact;
     announcement: Announcement;
     about: About;
     posts: Post[];
@@ -32,9 +35,22 @@ export const defaultAnnouncement: Announcement = { show: true, title: 'قريب�
 
 export const defaultAbout: About = { show: true, title: 'عن صانع التطبيق', text: '' };
 
-export const emptyContent: Content = { announcement: defaultAnnouncement, about: defaultAbout, posts: [], drivers: [], shopsAdded: [], shopsHidden: [], shopPhones: {} };
+export const emptyContent: Content = { contact: { wa: '' }, announcement: defaultAnnouncement, about: defaultAbout, posts: [], drivers: [], shopsAdded: [], shopsHidden: [], shopPhones: {} };
 
-export const normalize = (raw: Partial<Content> | null | undefined): Content => ({
+// Latin 0-9 everywhere: any Arabic-Indic digit typed into or stored in content is converted on the way in.
+export const latinDigits = (s: string) =>
+    s.replace(/[\u0660-\u0669]/g, (x) => String(x.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (x) => String(x.charCodeAt(0) - 0x6f0)).replace(/\u066b/g, '.').replace(/\u066c/g, ',');
+const deepLatin = <T,>(v: T): T => {
+    if (typeof v === 'string') return latinDigits(v) as unknown as T;
+    if (Array.isArray(v)) return v.map(deepLatin) as unknown as T;
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, deepLatin(x)])) as unknown as T;
+    return v;
+};
+
+export const normalize = (raw0: Partial<Content> | null | undefined): Content => deepLatin(normalizeRaw(raw0));
+
+const normalizeRaw = (raw: Partial<Content> | null | undefined): Content => ({
+    contact: { wa: typeof raw?.contact?.wa === 'string' ? (/^201[0125][0-9]{8}$/.test(raw.contact.wa) ? raw.contact.wa : '') : ((baked as unknown as Content).contact?.wa ?? '') },
     about: raw?.about && typeof raw.about === 'object' ? { ...defaultAbout, ...raw.about } : (baked as unknown as Content).about ?? defaultAbout,
     announcement: raw?.announcement && typeof raw.announcement === 'object' ? { ...defaultAnnouncement, ...raw.announcement } : defaultAnnouncement,
     posts: Array.isArray(raw?.posts) ? raw!.posts! : [],
@@ -48,7 +64,7 @@ export const bakedContent: Content = normalize(baked as unknown as Content);
 
 // Egyptian mobile -> international digits. Returns null when it does not look like a real number.
 export function toIntl(input: string): string | null {
-    const digits = input.replace(/[^0-9]/g, '');
+    const digits = input.replace(/[\u0660-\u0669]/g, (x) => String(x.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (x) => String(x.charCodeAt(0) - 0x6f0)).replace(/[^0-9]/g, '');
     if (/^01[0125][0-9]{8}$/.test(digits)) return '20' + digits.slice(1);
     if (/^201[0125][0-9]{8}$/.test(digits)) return digits;
     return null;

@@ -10,6 +10,11 @@ const slugify = (title: string) => {
     const latin = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     return (latin || 'post') + '-' + Date.now().toString(36);
 };
+const p2 = (n: number) => String(n).padStart(2, '0');
+const fmtStamp = (iso: string) => {
+    const t = new Date(iso);
+    return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`;
+};
 const today = () => new Date().toISOString().slice(0, 10);
 
 type Tab = 'posts' | 'drivers' | 'shops' | 'notice' | 'about' | 'log';
@@ -119,7 +124,7 @@ function Panel({ pass, onLogout }: { pass: string; onLogout: () => void }) {
             {!loading && tab === 'drivers' ? <Drivers content={content} commit={commit} /> : null}
             {!loading && tab === 'shops' ? <Shops content={content} commit={commit} pass={pass} shopOp={shopOp} /> : null}
             {!loading && tab === 'notice' ? <Notice content={content} commit={commit} /> : null}
-            {!loading && tab === 'about' ? <AboutEdit content={content} commit={commit} /> : null}
+            {!loading && tab === 'about' ? <><AboutEdit content={content} commit={commit} /><ContactEdit content={content} commit={commit} /></> : null}
             {tab === 'log' ? <Log pass={pass} tick={logTick} /> : null}
             <button type="button" className="sq-reset" onClick={onLogout}>خروج</button>
         </div>
@@ -292,7 +297,7 @@ function Log({ pass, tick }: { pass: string; tick: number }) {
                 <div key={i} className="sq-mod-row">
                     <div className="sq-mod-main">
                         <span className="sq-mod-name">{r.kind === 'submission' ? '🟢 ' : ''}{r.text}</span>
-                        <p className="sq-mod-sub">{new Date(r.at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                        <p className="sq-mod-sub">{fmtStamp(r.at)}</p>
                     </div>
                 </div>
             ))}
@@ -322,6 +327,27 @@ function AboutEdit({ content, commit }: { content: Content; commit: CommitFn }) 
             <label>النص<textarea rows={6} value={n.text} onChange={(e) => setN({ ...n, text: e.target.value })} /></label>
             <label className="sq-check"><input type="checkbox" checked={n.show} onChange={(e) => setN({ ...n, show: e.target.checked })} /> إظهار النبذة</label>
             <button type="button" className="sq-cta" onClick={() => commit({ ...content, about: n }, 'تعديل نبذة صانع التطبيق')}>حفظ ونشر</button>
+        </div>
+    );
+}
+
+function ContactEdit({ content, commit }: { content: Content; commit: CommitFn }) {
+    const [v, setV] = React.useState(content.contact.wa ? toLocal(content.contact.wa).replace(/ /g, '') : '');
+    const [err, setErr] = React.useState('');
+    const save = () => {
+        const t = v.trim();
+        const intl = t ? toIntl(t) : '';
+        if (t && !intl) return setErr('الرقم لازم يبقى موبايل مصري صحيح (01xxxxxxxxx)');
+        setErr('');
+        commit({ ...content, contact: { wa: intl || '' } }, t ? 'تعديل رقم واتساب الإدارة' : 'مسح رقم واتساب الإدارة');
+    };
+    return (
+        <div className="sq-form">
+            <h3 className="sq-mod-title">واتساب الإدارة</h3>
+            <p className="sq-fine">الرقم اللي الزوار بيكلموك عليه. سيبه فاضي لو مش عايز زرار التواصل يظهر.</p>
+            <label>الموبايل<input value={v} onChange={(e) => setV(e.target.value)} dir="ltr" inputMode="tel" placeholder="01xxxxxxxxx" /></label>
+            {err ? <p className="sq-bad">{err}</p> : null}
+            <button type="button" className="sq-cta" onClick={save}>حفظ ونشر</button>
         </div>
     );
 }

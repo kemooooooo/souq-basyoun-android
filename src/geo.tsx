@@ -5,8 +5,6 @@ export type Pos = { lat: number; lng: number };
 export type GeoState = 'idle' | 'asking' | 'granted' | 'denied' | 'unsupported';
 
 const KEY = 'sq_geo_choice';
-const AR = '٠١٢٣٤٥٦٧٨٩';
-const arDigits = (v: string) => v.replace(/[0-9]/g, (d) => AR[Number(d)]);
 
 export const coordsOf = (id: string): Pos | null => (coords as Record<string, Pos>)[id] ?? null;
 
@@ -20,9 +18,9 @@ export function distanceKm(a: Pos, b: Pos) {
 }
 
 export function fmtDistance(km: number) {
-    if (km < 1) return arDigits(String(Math.max(50, Math.round((km * 1000) / 50) * 50))) + ' م';
+    if (km < 1) return String(Math.max(50, Math.round((km * 1000) / 50) * 50)) + ' م';
     const v = km < 10 ? km.toFixed(1) : String(Math.round(km));
-    return arDigits(v).replace('.', '٫') + ' كم';
+    return v + ' كم';
 }
 
 export const directionsUrl = (id: string, p: Pos) =>
