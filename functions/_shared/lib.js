@@ -51,7 +51,7 @@ export async function limited(env, req, bucket, max, windowSec) {
 // Returns a Response when the caller is not the admin, otherwise null.
 export async function requireAdmin(env, req) {
     if (!env.ADMIN_PASSCODE) return json({ error: 'not_configured' }, 503);
-    if (await limited(env, req, 'admin', 30, 900)) return json({ error: 'too_many' }, 429);
+    if (await limited(env, req, 'admin', 150, 900)) return json({ error: 'too_many' }, 429);
     const given = req.headers.get('X-Admin-Passcode') || '';
     if (!given || !(await safeEqual(given, env.ADMIN_PASSCODE))) return json({ error: 'unauthorized' }, 401);
     return null;

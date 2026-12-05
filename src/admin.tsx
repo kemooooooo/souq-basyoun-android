@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from '@instinct/files';
+import { ProductsEditor, ShareRow, adminApi, adminUpload, editLink, shelfLink, errText, type Product, type Vendor } from './vendor';
 import { categories, type Shop } from './shops';
 import {
     adminSession, verifyAdmin, loadForEdit, saveContent, addShopApi, deleteShopApi, loadLog, emptyContent, mergedShops, toIntl, toLocal,
@@ -17,7 +18,7 @@ const fmtStamp = (iso: string) => {
 };
 const today = () => new Date().toISOString().slice(0, 10);
 
-type Tab = 'posts' | 'drivers' | 'shops' | 'notice' | 'about' | 'log';
+type Tab = 'posts' | 'drivers' | 'shops' | 'bazaar' | 'notice' | 'about' | 'log';
 
 export function Admin() {
     const [pass, setPass] = React.useState(adminSession.get());
@@ -114,7 +115,7 @@ function Panel({ pass, onLogout }: { pass: string; onLogout: () => void }) {
                 <p className="sq-hero-sub">كل اللي بيظهر في التطبيق من هنا</p>
             </div>
             <nav className="sq-tabs sq-admin-tabs" aria-label="الإدارة">
-                {([['posts', 'المدونة'], ['drivers', 'التوك توك'], ['shops', 'المحلات'], ['notice', 'الإعلان'], ['about', 'عني'], ['log', 'السجل']] as [Tab, string][]).map(([k, label]) => (
+                {([['posts', 'المدونة'], ['drivers', 'التوك توك'], ['shops', 'المحلات'], ['bazaar', 'البازار'], ['notice', 'الإعلان'], ['about', 'عني'], ['log', 'السجل']] as [Tab, string][]).map(([k, label]) => (
                     <button key={k} type="button" className="sq-tab" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>
                 ))}
             </nav>
@@ -123,6 +124,7 @@ function Panel({ pass, onLogout }: { pass: string; onLogout: () => void }) {
             {!loading && tab === 'posts' ? <Posts content={content} commit={commit} /> : null}
             {!loading && tab === 'drivers' ? <Drivers content={content} commit={commit} /> : null}
             {!loading && tab === 'shops' ? <Shops content={content} commit={commit} pass={pass} shopOp={shopOp} /> : null}
+            {!loading && tab === 'bazaar' ? <AdminBazaar pass={pass} onChange={() => setLogTick((n) => n + 1)} /> : null}
             {!loading && tab === 'notice' ? <Notice content={content} commit={commit} /> : null}
             {!loading && tab === 'about' ? <><AboutEdit content={content} commit={commit} /><ContactEdit content={content} commit={commit} /></> : null}
             {tab === 'log' ? <Log pass={pass} tick={logTick} /> : null}
@@ -231,6 +233,8 @@ function Shops({ content, commit, pass, shopOp }: { content: Content; commit: Co
     const [here, setHere] = React.useState<{ lat: number; lng: number } | null>(null);
     const [err, setErr] = React.useState('');
     const noPhone = all.filter((s) => !s.phone);
+    const [open, setOpen] = React.useState<Shop | null>(null);
+    if (open) return <ShopAdmin pass={pass} id={open.id} name={open.name} onBack={() => setOpen(null)} />;
 
     const useHere = () => navigator.geolocation?.getCurrentPosition((p) => setHere({ lat: p.coords.latitude, lng: p.coords.longitude }), () => setErr('مقدرناش نجيب موقعك'));
     const add = async () => {
@@ -274,6 +278,7 @@ function Shops({ content, commit, pass, shopOp }: { content: Content; commit: Co
                     <div className="sq-mod-main"><span className="sq-mod-name">{s.name}</span><p className="sq-mod-sub">{s.area}</p></div>
                     <div className="sq-mod-side">
                         {s.phone ? <span className="sq-mod-phone" dir="ltr">{s.phone}</span> : <span className="sq-bad">ناقص رقم</span>}
+                        <button type="button" className="sq-mini" onClick={() => setOpen(s)}>المنتجات والرابط</button>
                         <button type="button" className="sq-mini" onClick={() => setPhoneFor(s)}>{s.phone ? 'غيّر الرقم' : 'ضيف رقم'}</button>
                         <button type="button" className="sq-mini sq-mini-bad" onClick={() => hide(s)}>إخفاء</button>
                     </div>
@@ -296,7 +301,7 @@ function Log({ pass, tick }: { pass: string; tick: number }) {
             {rows.map((r, i) => (
                 <div key={i} className="sq-mod-row">
                     <div className="sq-mod-main">
-                        <span className="sq-mod-name">{r.kind === 'submission' ? '🟢 ' : ''}{r.text}</span>
+                        <span className="sq-mod-name">{r.kind === 'submission' ? '🟢 ' : r.kind === 'vendor' ? '🛍 ' : ''}{r.text}</span>
                         <p className="sq-mod-sub">{fmtStamp(r.at)}</p>
                     </div>
                 </div>
@@ -348,6 +353,131 @@ function ContactEdit({ content, commit }: { content: Content; commit: CommitFn }
             <label>الموبايل<input value={v} onChange={(e) => setV(e.target.value)} dir="ltr" inputMode="tel" placeholder="01xxxxxxxxx" /></label>
             {err ? <p className="sq-bad">{err}</p> : null}
             <button type="button" className="sq-cta" onClick={save}>حفظ ونشر</button>
+        </div>
+    );
+}
+
+// One shop (or bazaar shelf): its products, and the link to send to the owner.
+function ShopAdmin({ pass, id, name, bazaar, onBack }: { pass: string; id: string; name: string; bazaar?: boolean; onBack: () => void }) {
+    const [products, setProducts] = React.useState<Product[] | null>(null);
+    const [token, setToken] = React.useState<string | null>(null);
+    const [msg, setMsg] = React.useState('');
+    const q = encodeURIComponent(id);
+    const loadAll = () => adminApi(pass, `/api/admin/products?id=${q}`).then((d: { products: Product[]; token: string | null }) => { setProducts(d.products); setToken(d.token); }).catch(() => setMsg('مقدرناش نحمّل'));
+    React.useEffect(() => { loadAll(); /* eslint-disable-next-line */ }, [id]);
+    const mint = async (rotate: boolean) => {
+        if (rotate && !window.confirm('الرابط القديم هيقف يشتغل. تعمل رابط جديد؟')) return;
+        try {
+            const d = await adminApi(pass, `/api/admin/vendor-link?id=${q}&name=${encodeURIComponent(name)}`, rotate ? 'POST' : 'GET');
+            setToken(d.token);
+        } catch (e) { setMsg(errText((e as Error).message)); }
+    };
+    const save = async () => {
+        if (!products) return;
+        const clean = products.filter((p) => p.name.trim());
+        setMsg('بنحفظ...');
+        try {
+            const d = await adminApi(pass, `/api/admin/products?id=${q}`, 'PUT', { name, products: clean });
+            setProducts(d.products);
+            setMsg('اتحفظ ونزل لكل الناس ✓');
+        } catch (e) { setMsg('ماتحفظش: ' + errText((e as Error).message)); }
+    };
+    return (
+        <div className="sq-stack">
+            <button type="button" className="sq-reset" onClick={onBack}>← رجوع</button>
+            <h3 className="sq-mod-title">{name}</h3>
+            <div className="sq-panel">
+                <h3 className="sq-mod-title">رابط صاحب المحل</h3>
+                <p className="sq-fine">ابعته أنت لصاحب المحل. بيفتحه من موبايله من غير باسورد ويضيف منتجاته وصوره.</p>
+                {token ? (
+                    <>
+                        <ShareRow link={editLink(token)} label="رابط التعديل" message={`أهلاً، ده رابط صفحة «${name}» في تطبيق سوق بسيون. من هنا تضيف منتجاتك وصورها وأسعارها (مجاني): ${editLink(token)}`} />
+                        {bazaar ? <ShareRow link={shelfLink(id)} label="رابط الرف (للزوار)" message={`رفّ «${name}» في بازار بسيون: ${shelfLink(id)}`} /> : null}
+                        <button type="button" className="sq-mini sq-mini-bad" onClick={() => mint(true)}>رابط جديد (يلغي القديم)</button>
+                    </>
+                ) : <button type="button" className="sq-cta" onClick={() => mint(false)}>اعمل الرابط</button>}
+            </div>
+            <h3 className="sq-mod-title">المنتجات</h3>
+            {products === null ? <p className="sq-empty">بنحمّل...</p> : (
+                <>
+                    <ProductsEditor products={products} onChange={setProducts} upload={(b) => adminUpload(pass, `/api/admin/products?id=${q}`, b)} max={40} />
+                    <button type="button" className="sq-cta" onClick={save}>حفظ ونشر</button>
+                </>
+            )}
+            {msg ? <p className="sq-note sq-note-strong">{msg}</p> : null}
+        </div>
+    );
+}
+
+function AdminBazaar({ pass, onChange }: { pass: string; onChange: () => void }) {
+    const [list, setList] = React.useState<(Vendor & { token: string | null })[] | null>(null);
+    const [edit, setEdit] = React.useState<Vendor | null>(null);
+    const [name, setName] = React.useState('');
+    const [phone, setPhone] = React.useState('');
+    const [msg, setMsg] = React.useState('');
+    const reload = () => adminApi(pass, '/api/admin/bazaar').then((d: { vendors: (Vendor & { token: string | null })[] }) => setList(d.vendors)).catch(() => setList([]));
+    React.useEffect(() => { reload(); /* eslint-disable-next-line */ }, []);
+    const run = async (fn: () => Promise<unknown>) => { try { await fn(); await reload(); onChange(); setMsg(''); } catch (e) { setMsg(errText((e as Error).message)); } };
+    if (edit) {
+        return (
+            <div className="sq-stack">
+                <EditShelfInfo pass={pass} v={edit} onSaved={() => { reload(); onChange(); }} />
+                <ShopAdmin pass={pass} id={edit.id} name={edit.name} bazaar onBack={() => { setEdit(null); reload(); }} />
+            </div>
+        );
+    }
+    return (
+        <div className="sq-stack">
+            <p className="sq-fine">رفوف بازار بسيون. البائع بيعمل رفّه بنفسه من التطبيق، وهتلاقيه هنا فورًا. تقدر كمان تعمل رف له أنت وتبعتله الرابط.</p>
+            <div className="sq-form">
+                <h3 className="sq-mod-title">رف جديد</h3>
+                <label>الاسم<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+                <label>الموبايل (اختياري)<input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" inputMode="tel" /></label>
+                <button type="button" className="sq-cta" onClick={() => {
+                    if (name.trim().length < 2) return setMsg('اكتب الاسم');
+                    if (phone.trim() && !toIntl(phone)) return setMsg('الرقم مش صحيح');
+                    run(async () => { await adminApi(pass, '/api/admin/bazaar', 'POST', { name, phone }); setName(''); setPhone(''); });
+                }}>إضافة الرف</button>
+            </div>
+            {msg ? <p className="sq-bad">{msg}</p> : null}
+            {list === null ? <p className="sq-empty">بنحمّل...</p> : null}
+            {list && list.length === 0 ? <p className="sq-empty">مفيش رفوف لسه.</p> : null}
+            {list && list.map((v) => (
+                <div key={v.id} className="sq-panel">
+                    <div className="sq-mod-main">
+                        <span className="sq-mod-name">{v.name}{v.hidden ? ' (مخفي)' : ''}</span>
+                        <p className="sq-mod-sub">{[v.area, `${v.products.length} منتج`, v.phone ? toLocal(v.phone) : ''].filter(Boolean).join(' · ')}</p>
+                    </div>
+                    <div className="sq-mod-side">
+                        <button type="button" className="sq-mini" onClick={() => setEdit(v)}>تعديل والمنتجات</button>
+                        <button type="button" className="sq-mini" onClick={() => run(() => adminApi(pass, `/api/admin/bazaar?id=${v.id}`, 'PUT', { hidden: !v.hidden }))}>{v.hidden ? 'إظهار' : 'إخفاء'}</button>
+                        <button type="button" className="sq-mini sq-mini-bad" onClick={() => window.confirm('تحذف الرف ده نهائي بمنتجاته؟') && run(() => adminApi(pass, `/api/admin/bazaar?id=${v.id}`, 'DELETE'))}>حذف</button>
+                    </div>
+                    <ShareRow link={shelfLink(v.id)} label="رابط الرف" message={`رفّ «${v.name}» في بازار بسيون: ${shelfLink(v.id)}`} />
+                    {v.token ? <ShareRow link={editLink(v.token)} label="رابط تعديل البائع" message={`رابط تعديل رفّك في بازار بسيون (بتاعك لوحدك): ${editLink(v.token)}`} /> : null}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function EditShelfInfo({ pass, v, onSaved }: { pass: string; v: Vendor; onSaved: () => void }) {
+    const [name, setName] = React.useState(v.name);
+    const [about, setAbout] = React.useState(v.about);
+    const [phone, setPhone] = React.useState(v.phone ? toLocal(v.phone).replace(/ /g, '') : '');
+    const [msg, setMsg] = React.useState('');
+    const save = async () => {
+        if (phone.trim() && !toIntl(phone)) return setMsg('الرقم مش صحيح');
+        try { await adminApi(pass, `/api/admin/bazaar?id=${v.id}`, 'PUT', { name, about, phone }); setMsg('اتحفظ ✓'); onSaved(); } catch (e) { setMsg(errText((e as Error).message)); }
+    };
+    return (
+        <div className="sq-form">
+            <h3 className="sq-mod-title">بيانات الرف</h3>
+            <label>الاسم<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+            <label>النبذة<textarea rows={3} value={about} onChange={(e) => setAbout(e.target.value)} /></label>
+            <label>الموبايل<input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" inputMode="tel" /></label>
+            {msg ? <p className="sq-note sq-note-strong">{msg}</p> : null}
+            <button type="button" className="sq-cta" onClick={save}>حفظ البيانات</button>
         </div>
     );
 }

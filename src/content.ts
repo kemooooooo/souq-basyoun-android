@@ -20,7 +20,11 @@ export type About = { show: boolean; title: string; text: string };
 
 export type Contact = { wa: string };
 
+export type VendorHours = { mode: '24' } | { mode: 'range'; open: string; close: string };
+export type VendorInfo = { phone?: string; hours?: VendorHours };
+
 export type Content = {
+    shopVendor: Record<string, VendorInfo>;
     contact: Contact;
     announcement: Announcement;
     about: About;
@@ -35,7 +39,7 @@ export const defaultAnnouncement: Announcement = { show: true, title: 'قريب�
 
 export const defaultAbout: About = { show: true, title: 'عن صانع التطبيق', text: '' };
 
-export const emptyContent: Content = { contact: { wa: '' }, announcement: defaultAnnouncement, about: defaultAbout, posts: [], drivers: [], shopsAdded: [], shopsHidden: [], shopPhones: {} };
+export const emptyContent: Content = { shopVendor: {}, contact: { wa: '' }, announcement: defaultAnnouncement, about: defaultAbout, posts: [], drivers: [], shopsAdded: [], shopsHidden: [], shopPhones: {} };
 
 // Latin 0-9 everywhere: any Arabic-Indic digit typed into or stored in content is converted on the way in.
 export const latinDigits = (s: string) =>
@@ -50,6 +54,7 @@ const deepLatin = <T,>(v: T): T => {
 export const normalize = (raw0: Partial<Content> | null | undefined): Content => deepLatin(normalizeRaw(raw0));
 
 const normalizeRaw = (raw: Partial<Content> | null | undefined): Content => ({
+    shopVendor: raw?.shopVendor && typeof raw.shopVendor === 'object' ? raw.shopVendor : {},
     contact: { wa: typeof raw?.contact?.wa === 'string' ? (/^201[0125][0-9]{8}$/.test(raw.contact.wa) ? raw.contact.wa : '') : ((baked as unknown as Content).contact?.wa ?? '') },
     about: raw?.about && typeof raw.about === 'object' ? { ...defaultAbout, ...raw.about } : (baked as unknown as Content).about ?? defaultAbout,
     announcement: raw?.announcement && typeof raw.announcement === 'object' ? { ...defaultAnnouncement, ...raw.announcement } : defaultAnnouncement,
@@ -74,16 +79,37 @@ export function toLocal(intl: string): string {
     return d.replace(/^(\d{3})(\d+)$/, '$1 $2');
 }
 
+const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+// "09:00" -> "9:00 ص", "23:00" -> "11:00 م" (Latin digits, written out by hand)
+export function fmtClock(hhmm: string): string {
+    const [h, m] = hhmm.split(':').map((x) => parseInt(x, 10));
+    const suffix = h >= 12 ? 'م' : 'ص';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
+}
+export function hoursText(h: VendorHours): string | null {
+    if (h.mode === '24') return 'نعمل على مدار 24 ساعة';
+    if (h.mode === 'range' && /^\d\d:\d\d$/.test(h.open) && /^\d\d:\d\d$/.test(h.close)) return `${fmtClock(h.open)} إلى ${fmtClock(h.close)}`;
+    return null;
+}
+
 export function mergedShops(content: Content): Shop[] {
     const hidden = new Set(content.shopsHidden);
     return [...baseShops, ...content.shopsAdded]
         .filter((shop) => !hidden.has(shop.id))
         .map((shop) => {
+            let out = shop;
             const override = content.shopPhones[shop.id];
-            if (!override) return shop;
-            const intl = toIntl(override);
-            if (!intl) return shop;
-            return { ...shop, phone: toLocal(intl), tel: intl, wa: intl };
+            const intl = override ? toIntl(override) : null;
+            if (intl) out = { ...out, phone: toLocal(intl), tel: intl, wa: intl };
+            // what the shop owner entered on their own vendor link wins over the older data
+            const v = content.shopVendor[shop.id];
+            if (v && v.phone && /^201[0125][0-9]{8}$/.test(v.phone)) out = { ...out, phone: toLocal(v.phone), tel: v.phone, wa: v.phone };
+            if (v && v.hours) {
+                const text = hoursText(v.hours);
+                if (text) out = { ...out, hours: Object.fromEntries(DAYS.map((d) => [d, text])) };
+            }
+            return out;
         });
 }
 
@@ -122,7 +148,7 @@ export const adminSession = {
     clear: () => { try { localStorage.removeItem(PASS_KEY); } catch (e) { /* ignore */ } },
 };
 
-async function api(pass: string, path: string, method = 'GET', body?: unknown) {
+export async function api(pass: string, path: string, method = 'GET', body?: unknown) {
     const res = await fetch(apiUrl(path), {
         method,
         headers: { 'content-type': 'application/json', 'X-Admin-Passcode': pass },

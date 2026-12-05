@@ -5,6 +5,7 @@ import type { Driver } from './drivers';
 import { ContentCtx, bakedContent, fetchLiveContent, submitShop, mergedShops, useContent, type Content, type Post } from './content';
 import { GeoPrompt, GeoProvider, coordsOf, directionsUrl, distanceKm, fmtDistance, useGeo, type Pos } from './geo';
 import { Admin } from './admin';
+import { Bazaar, BazaarJoin, Shelf, ShopProducts, VendorPage } from './vendor';
 
 type InstallPrompt = { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -376,6 +377,8 @@ function ShopPage({ id }: { id: string }) {
                 </div>
             ) : null}
 
+            <ShopProducts id={shop.id} />
+
             <div className="sq-panel sq-steps">
                 <h3>إزاي الطلب بيمشي</h3>
                 <ol>
@@ -556,6 +559,7 @@ function Tabs() {
         <nav className="sq-tabs" aria-label="أقسام الدليل">
             <NavLink to="/" end className="sq-tab"><span>المحلات</span></NavLink>
             <NavLink to="/add" className="sq-tab"><span>أضف محلك</span></NavLink>
+            <NavLink to="/bazaar" className="sq-tab"><span>البازار</span></NavLink>
             <NavLink to="/blog" className="sq-tab"><span>المدونة</span></NavLink>
             <NavLink to="/about" className="sq-tab"><span>عن التطبيق</span></NavLink>
         </nav>
@@ -648,6 +652,10 @@ function Pages() {
     if (path === '/add') return <AddShop />;
     if (path === '/about') return <About />;
     if (path === '/blog') return <Blog />;
+    if (path === '/bazaar') return <Bazaar />;
+    if (path === '/bazaar/join') return <BazaarJoin />;
+    if (path.startsWith('/bazaar/')) return <Shelf id={decodeURIComponent(path.slice(8))} />;
+    if (path.startsWith('/v/')) return <VendorPage token={path.slice(3)} />;
     if (path === '/admin') return <Admin />;
     if (path.startsWith('/blog/')) return <PostPage slug={decodeURIComponent(path.slice(6))} />;
     if (path.startsWith('/shop/')) {
@@ -670,6 +678,7 @@ function ContactLink() {
 
 export function App() {
     const [content, setContent] = useState<Content>(bakedContent);
+    const isVendor = usePath().startsWith('/v/');
     React.useEffect(() => {
         fetchLiveContent().then((live) => live && setContent(live));
     }, []);
@@ -687,8 +696,8 @@ export function App() {
 
                         <Pages />
 
-                        <Tabs />
-                        <ContactLink />
+                        {isVendor ? null : <Tabs />}
+                        {isVendor ? null : <ContactLink />}
                         <Closing>نسخة أولى من الدليل. البيانات من خرائط جوجل، اتشيكت {CHECKED}.</Closing>
                     </div>
                 </FileCard>
