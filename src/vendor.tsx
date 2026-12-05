@@ -296,9 +296,9 @@ export function Bazaar() {
         <div className="sq-bazaar">
             <div className="sq-baz-hero">
                 <h2>بازار بسيون</h2>
-                <p>رفوف أهل البازار: كل بائع له رف فيه صوره وأسعاره، في مكان واحد.</p>
-                <p className="sq-baz-free">الانضمام مجاني تمامًا لكل بائع من البازار.</p>
-                <Link to="/bazaar/join" className="sq-cta">اعمل رفّك دلوقتي</Link>
+                <p>رفوف أهل بسيون وقراها. كل واحد شايل رفّه، فيه شغله وصوره وسعره. اتصفّح براحتك.</p>
+                <p className="sq-baz-free">الرف مجاني، ومن غير حساب ولا وجع دماغ.</p>
+                <Link to="/bazaar/join" className="sq-cta">افتح رفّك</Link>
                 {my ? <Link to={`/v/${my.token}`} className="sq-more">عدّل رفّي</Link> : null}
             </div>
             {vendors === null ? <p className="sq-empty">بنحمّل...</p> : null}
@@ -308,8 +308,8 @@ export function Bazaar() {
                         <path d="M8 22h48l-4-12H12L8 22Z" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
                         <path d="M8 22c0 4 4 6 8 6s8-2 8-6c0 4 4 6 8 6s8-2 8-6c0 4 4 6 8 6s8-2 8-6M12 28v26h40V28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
                     </svg>
-                    <h3>الرفوف لسه فاضية</h3>
-                    <p>أول رف يتحط هنا ممكن يبقى رفّك. هتضيف بضاعتك وصورها وتظهر للناس في دقايق.</p>
+                    <h3>الرفوف مستنياك</h3>
+                    <p>أول رف هنا ممكن يبقى رفّك. حطّ شغلك وصوره، ويظهر للناس على طول.</p>
                 </div>
             ) : null}
             {vendors && vendors.length > 0 ? (
@@ -367,9 +367,9 @@ export function Shelf({ id }: { id: string }) {
             ) : null}
             <section className="sq-panel sq-prods-wrap">
                 <h3>الرف</h3>
-                {v.products.length === 0 ? <p className="sq-fine">الرف لسه بيتجهز، المنتجات هتظهر هنا قريب.</p> : <ProductGrid products={v.products} />}
+                {v.products.length === 0 ? <p className="sq-fine">الرف لسه بيتجهّز. أول ما ينزل شغل هتلاقيه هنا.</p> : <ProductGrid products={v.products} />}
             </section>
-            <p className="sq-fine">السعر والتوصيل بيتفقوا مع البائع نفسه.</p>
+            <p className="sq-fine">السعر والتوصيل بينك وبين صاحب الرف.</p>
         </div>
     );
 }
@@ -417,8 +417,8 @@ export function BazaarJoin() {
         <div>
             <div className="sq-hero sq-hero-shop">
                 <Link to="/" className="sq-back">رجوع</Link>
-                <h2 className="sq-hero-title">اعمل رفّك في البازار</h2>
-                <p className="sq-hero-sub">مجاني. دقيقتين وتبقى ظاهر للناس.</p>
+                <h2 className="sq-hero-title">افتح رفّك في البازار</h2>
+                <p className="sq-hero-sub">مجاني، ودقيقتين وتكون ظاهر للناس.</p>
             </div>
             <div className="sq-form">
                 <label>اسمك أو اسم رفّك<input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
@@ -427,9 +427,9 @@ export function BazaarJoin() {
                 <label>رقم الموبايل (اختياري)<input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" inputMode="tel" placeholder="01xxxxxxxxx" /></label>
                 <div className="sq-hp" aria-hidden="true"><input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></div>
                 {err ? <p className="sq-bad">{err}</p> : null}
-                <button type="button" className="sq-cta" onClick={go} disabled={busy}>{busy ? 'ثواني...' : 'اعمل الرف'}</button>
+                <button type="button" className="sq-cta" onClick={go} disabled={busy}>{busy ? 'ثواني...' : 'افتح الرف'}</button>
             </div>
-            <p className="sq-fine">بعد كده هتضيف المنتجات والصور من صفحة بتاعتك.</p>
+            <p className="sq-fine">بعد كده تضيف المنتجات والصور من صفحة رفّك.</p>
         </div>
     );
 }
