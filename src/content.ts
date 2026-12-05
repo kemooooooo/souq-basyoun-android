@@ -1,0 +1,135 @@
+import React from 'react';
+import baked from './content.json';
+import { shops as baseShops, type Shop } from './shops';
+import type { Driver } from './drivers';
+import { apiUrl } from './config';
+
+export type Post = {
+    slug: string;
+    title: string;
+    date: string; // YYYY-MM-DD
+    tag: string;
+    excerpt: string;
+    body: string; // paragraphs split by a blank line; "## " heading; "- " bullet
+    draft?: boolean;
+};
+
+export type Announcement = { show: boolean; title: string; text: string };
+
+export type Content = {
+    announcement: Announcement;
+    posts: Post[];
+    drivers: Driver[];
+    shopsAdded: Shop[];
+    shopsHidden: string[];
+    shopPhones: Record<string, string>;
+};
+
+export const defaultAnnouncement: Announcement = { show: true, title: 'قريبًا', text: '' };
+
+export const emptyContent: Content = { announcement: defaultAnnouncement, posts: [], drivers: [], shopsAdded: [], shopsHidden: [], shopPhones: {} };
+
+export const normalize = (raw: Partial<Content> | null | undefined): Content => ({
+    announcement: raw?.announcement && typeof raw.announcement === 'object' ? { ...defaultAnnouncement, ...raw.announcement } : defaultAnnouncement,
+    posts: Array.isArray(raw?.posts) ? raw!.posts! : [],
+    drivers: Array.isArray(raw?.drivers) ? raw!.drivers! : [],
+    shopsAdded: Array.isArray(raw?.shopsAdded) ? raw!.shopsAdded! : [],
+    shopsHidden: Array.isArray(raw?.shopsHidden) ? raw!.shopsHidden! : [],
+    shopPhones: raw?.shopPhones && typeof raw.shopPhones === 'object' ? raw.shopPhones : {},
+});
+
+export const bakedContent: Content = normalize(baked as unknown as Content);
+
+// Egyptian mobile -> international digits. Returns null when it does not look like a real number.
+export function toIntl(input: string): string | null {
+    const digits = input.replace(/[^0-9]/g, '');
+    if (/^01[0125][0-9]{8}$/.test(digits)) return '20' + digits.slice(1);
+    if (/^201[0125][0-9]{8}$/.test(digits)) return digits;
+    return null;
+}
+export function toLocal(intl: string): string {
+    const d = intl.startsWith('20') ? '0' + intl.slice(2) : intl;
+    return d.replace(/^(\d{3})(\d+)$/, '$1 $2');
+}
+
+export function mergedShops(content: Content): Shop[] {
+    const hidden = new Set(content.shopsHidden);
+    return [...baseShops, ...content.shopsAdded]
+        .filter((shop) => !hidden.has(shop.id))
+        .map((shop) => {
+            const override = content.shopPhones[shop.id];
+            if (!override) return shop;
+            const intl = toIntl(override);
+            if (!intl) return shop;
+            return { ...shop, phone: toLocal(intl), tel: intl, wa: intl };
+        });
+}
+
+export async function fetchLiveContent(): Promise<Content | null> {
+    try {
+        const res = await fetch(apiUrl('/api/content'), { cache: 'no-cache' });
+        if (!res.ok) return null;
+        return normalize(await res.json());
+    } catch (e) {
+        return null;
+    }
+}
+
+export async function submitShop(data: { name: string; cat: string; area: string; phone: string; website?: string }): Promise<string | null> {
+    try {
+        const res = await fetch(apiUrl('/api/submit-shop'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+        if (res.ok) return null;
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        if (err.error === 'phone') return 'الرقم لازم يبقى موبايل مصري صحيح (01xxxxxxxxx)';
+        if (err.error === 'name') return 'اكتب اسم المحل';
+        if (err.error === 'too_many') return 'حاولت كتير، جرّب بعد شوية';
+        return 'حصلت مشكلة، جرّب تاني';
+    } catch (e) {
+        return 'مفيش اتصال بالنت';
+    }
+}
+
+export const ContentCtx = React.createContext<Content>(bakedContent);
+export const useContent = () => React.useContext(ContentCtx);
+
+// ---- admin: the passcode is checked by the server on every call. It is only stored in this browser.
+const PASS_KEY = 'sq_admin_pass';
+export const adminSession = {
+    get: () => { try { return localStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } },
+    set: (p: string) => { try { localStorage.setItem(PASS_KEY, p); } catch (e) { /* ignore */ } },
+    clear: () => { try { localStorage.removeItem(PASS_KEY); } catch (e) { /* ignore */ } },
+};
+
+async function api(pass: string, path: string, method = 'GET', body?: unknown) {
+    const res = await fetch(apiUrl(path), {
+        method,
+        headers: { 'content-type': 'application/json', 'X-Admin-Passcode': pass },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(err.error || String(res.status));
+    }
+    return res.json();
+}
+
+export async function verifyAdmin(pass: string): Promise<string | null> {
+    try {
+        await api(pass, '/api/admin/login', 'POST');
+        return null;
+    } catch (e) {
+        const m = (e as Error).message;
+        if (m === 'unauthorized') return 'الباسورد غلط';
+        if (m === 'too_many') return 'محاولات كتير، استنى شوية';
+        if (m === 'not_configured') return 'الباسورد لسه متظبطش على السيرفر';
+        return 'مفيش اتصال بالسيرفر';
+    }
+}
+
+export const loadForEdit = async (pass: string): Promise<Content> => normalize(await api(pass, '/api/admin/content'));
+
+export const saveContent = (pass: string, content: Content, what: string) =>
+    api(pass, '/api/admin/content', 'PUT', { ...content, shopsAdded: undefined, what });
+export const addShopApi = (pass: string, shop: unknown) => api(pass, '/api/admin/shops', 'POST', shop);
+export const deleteShopApi = (pass: string, id: string) => api(pass, `/api/admin/shops?id=${encodeURIComponent(id)}`, 'DELETE');
+export const loadLog = (pass: string): Promise<{ log: { at: string; kind: string; text: string }[] }> => api(pass, '/api/admin/log');

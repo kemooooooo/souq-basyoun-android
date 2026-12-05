@@ -51,3 +51,20 @@
 - المسارات كلها نسبية (./)، فالموقع بيشتغل تحت /souq-basyoun/ من غير أي تعديل.
 - الراوتر بالهاش، فمفيش مشكلة 404 في اللينكات العميقة زي #/mod.
 - الدومين الخاص اختياري: Settings → Pages → Custom domain، وبعدها إعداد DNS عند مزود الدومين.
+
+## المدونة، لوحة الإدارة، والمسافات (Cloudflare Pages Functions + KV)
+
+- الكود في functions/ (الـAPI) وsrc/ (الواجهة). المحتوى متخزن في KV باسم CONTENT.
+- لازم: KV namespace مربوط بالمشروع باسم CONTENT، وسر (secret) اسمه ADMIN_PASSCODE.
+- لوحة الإدارة: /#/admin (مش في أي قايمة). الباسورد بيتراجع على السيرفر، ومش موجود في ملفات الموقع.
+- أول ما KV يكون فاضي، التطبيق بيعرض المقالات الجاهزة من src/content.json لحد أول تعديل.
+
+### النشر
+
+    npm ci && node build.mjs
+    npx wrangler kv namespace create CONTENT          # خد الـid
+    # ضيف الـbinding CONTENT على مشروع Pages (Settings > Bindings > KV) أو في wrangler.toml
+    npx wrangler pages secret put ADMIN_PASSCODE --project-name souq-basyoun
+    npx wrangler pages deploy dist --project-name souq-basyoun
+
+(الأمر الأخير لازم يتشغل من مجلد المشروع عشان functions/ تترفع مع dist.)

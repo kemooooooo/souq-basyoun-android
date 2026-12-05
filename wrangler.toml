@@ -1,0 +1,7 @@
+name = "souq-basyoun"
+pages_build_output_dir = "dist"
+compatibility_date = "2024-11-01"
+
+[[kv_namespaces]]
+binding = "CONTENT"
+id = "21e249af04b24419bdd4d7ce7b9e62ff"

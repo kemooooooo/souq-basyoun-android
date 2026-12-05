@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Closing, FileCard, Link, NavLink, Route, Routes, TextLink } from '@instinct/files';
-import { categories, shops, type Shop } from './shops';
-import { drivers, type Driver } from './drivers';
+import { Closing, FileCard, Link, NavLink, TextLink, usePath } from '@instinct/files';
+import { categories, type Shop } from './shops';
+import type { Driver } from './drivers';
+import { ContentCtx, bakedContent, fetchLiveContent, submitShop, mergedShops, useContent, type Content, type Post } from './content';
+import { GeoPrompt, GeoProvider, coordsOf, directionsUrl, distanceKm, fmtDistance, useGeo, type Pos } from './geo';
+import { Admin } from './admin';
 
 type InstallPrompt = { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -118,13 +121,14 @@ function Stars({ shop }: { shop: Shop }) {
 
 function ShopCard({ shop }: { shop: Shop }) {
     const cat = catOf(shop.cat);
+    const km = useDistance()(shop);
     return (
         <article className="sq-card">
             <div className="sq-card-body">
                 <span className="sq-avatar" aria-hidden="true">{initial(shop.name)}</span>
                 <div className="sq-card-text">
                     <Link to={`/shop/${shop.id}`} className="sq-name">{shop.name}</Link>
-                    <p className="sq-meta">{cat?.short} · {shop.area}</p>
+                    <p className="sq-meta">{cat?.short} · {shop.area}{km !== null ? <> · <span className="sq-dist">{fmtDistance(km)}</span></> : null}{(shop as Shop & { source?: string }).source === 'submission' ? <> · <span className="sq-new">أضافه صاحب المحل</span></> : null}</p>
                 </div>
             </div>
             <div className="sq-actions">
@@ -181,7 +185,39 @@ function CategoryGrid({ cat, onPick, counts }: { cat: string; onPick: (next: str
     );
 }
 
+const useShops = () => {
+    const content = useContent();
+    return useMemo(() => mergedShops(content), [content]);
+};
+const shopPos = (shop: Shop): Pos | null => {
+    const own = shop as Shop & { lat?: number; lng?: number };
+    if (typeof own.lat === 'number' && typeof own.lng === 'number') return { lat: own.lat, lng: own.lng };
+    return coordsOf(shop.id);
+};
+function useDistance() {
+    const { pos } = useGeo();
+    return (shop: Shop): number | null => {
+        const p = shopPos(shop);
+        return pos && p ? distanceKm(pos, p) : null;
+    };
+}
+
+function Notice() {
+    const { announcement } = useContent();
+    if (!announcement.show || !announcement.text.trim()) return null;
+    return (
+        <aside className="sq-notice">
+            <span className="sq-soon-badge">{announcement.title || 'قريبًا'}</span>
+            <p>{announcement.text}</p>
+        </aside>
+    );
+}
+
 function Directory({ startCat }: { startCat?: string }) {
+    const shops = useShops();
+    const distOf = useDistance();
+    const { state } = useGeo();
+    const [nearest, setNearest] = useState(true);
     const [cat, setCat] = useState(startCat ?? 'all');
     const [query, setQuery] = useState('');
 
@@ -189,7 +225,7 @@ function Directory({ startCat }: { startCat?: string }) {
         const result: Record<string, number> = {};
         shops.forEach((shop) => { result[shop.cat] = (result[shop.cat] ?? 0) + 1; });
         return result;
-    }, []);
+    }, [shops]);
 
     const list = useMemo(() => {
         const needle = query.trim().toLowerCase();
@@ -200,10 +236,18 @@ function Directory({ startCat }: { startCat?: string }) {
             const hay = [shop.name, shop.area, category?.label ?? '', category?.short ?? ''].join(' ').toLowerCase();
             return hay.includes(needle);
         });
-    }, [cat, query]);
+    }, [cat, query, shops]);
+
+    const sorted = useMemo(() => {
+        if (state !== 'granted' || !nearest) return list;
+        return [...list].sort((a, b) => (distOf(a) ?? Infinity) - (distOf(b) ?? Infinity));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [list, state, nearest]);
 
     return (
         <div className="sq-stack">
+            <Notice />
+            <GeoPrompt />
             <SearchPill value={query} onChange={setQuery} />
 
             <section className="sq-block">
@@ -234,11 +278,17 @@ function Directory({ startCat }: { startCat?: string }) {
                     </button>
                 ) : null}
 
+                {state === 'granted' ? (
+                    <button type="button" className={nearest ? 'sq-cat is-on sq-sort' : 'sq-cat sq-sort'} onClick={() => setNearest(!nearest)}>
+                        {nearest ? 'مرتّبة: الأقرب ليك أولًا' : 'رتّب بالأقرب'}
+                    </button>
+                ) : null}
+
                 {list.length === 0 ? (
                     <p className="sq-empty">مفيش نتايج. جرّب اسم تاني أو اختار قسم مختلف.</p>
                 ) : (
                     <div className="sq-list">
-                        {list.map((shop) => <ShopCard key={shop.id} shop={shop} />)}
+                        {sorted.map((shop) => <ShopCard key={shop.id} shop={shop} />)}
                     </div>
                 )}
             </section>
@@ -256,6 +306,8 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function ShopPage({ id }: { id: string }) {
+    const shops = useShops();
+    const distOf = useDistance();
     const shop = shops.find((item) => item.id === id);
     if (!shop) {
         return (
@@ -267,6 +319,8 @@ function ShopPage({ id }: { id: string }) {
     }
     const cat = catOf(shop.cat);
     const line = hoursLine(shop);
+    const km = distOf(shop);
+    const spot = shopPos(shop);
     return (
         <div>
             <div className="sq-hero sq-hero-shop">
@@ -278,6 +332,7 @@ function ShopPage({ id }: { id: string }) {
             </div>
 
             <div className="sq-panel">
+                {km !== null ? <InfoRow label="المسافة منك" value={fmtDistance(km)} /> : null}
                 <InfoRow label="التوصيل" value={shop.delivery ? 'مكتوب على الخريطة إنه بيوصّل' : 'مش موضح على الخريطة'} />
                 <InfoRow
                     label="الطلب"
@@ -304,6 +359,10 @@ function ShopPage({ id }: { id: string }) {
                 <a className="sq-cta" href={`tel:+${shop.tel}`}>اطلب بالتليفون</a>
             ) : null}
 
+            {spot ? (
+                <a className="sq-cta sq-cta-ghost" href={directionsUrl(shop.id, spot)} target="_blank" rel="noopener noreferrer">الاتجاهات على الخريطة</a>
+            ) : null}
+
             {shop.phone ? <p className="sq-phone"><bdi dir="ltr">{shop.phone}</bdi></p> : null}
 
             {shop.hours && !line ? (
@@ -326,9 +385,11 @@ function ShopPage({ id }: { id: string }) {
                 </ol>
             </div>
 
-            <p className="sq-map-link">
-                <TextLink href={shop.map}>افتح المكان على خرائط جوجل</TextLink>
-            </p>
+            {shop.map ? (
+                <p className="sq-map-link">
+                    <TextLink href={shop.map}>افتح المكان على خرائط جوجل</TextLink>
+                </p>
+            ) : null}
             <p className="sq-fine">
                 {shop.phone ? 'الرقم والمواعيد من صفحة المحل على خرائط جوجل. ' : 'المحل ملوش رقم على خرائط جوجل. '}
                 اتشيكت {CHECKED}. السعر والتوصيل بيتفقوا مع المحل نفسه.
@@ -338,6 +399,7 @@ function ShopPage({ id }: { id: string }) {
 }
 
 function TukTuk() {
+    const { drivers } = useContent();
     return (
         <div>
             <div className="sq-hero">
@@ -345,12 +407,32 @@ function TukTuk() {
                 <p className="sq-hero-sub">قسم لوحده، مش محلات</p>
             </div>
 
+            {drivers.length > 0 ? (
+                <div className="sq-list">
+                    {drivers.map((d: Driver) => (
+                        <article key={d.id} className="sq-card">
+                            <div className="sq-card-body">
+                                <span className="sq-avatar" aria-hidden="true">{d.name.charAt(0)}</span>
+                                <div className="sq-card-text">
+                                    <span className="sq-name">{d.name}</span>
+                                    <p className="sq-meta">{d.area}</p>
+                                </div>
+                            </div>
+                            <div className="sq-actions">
+                                {d.wa ? <a className="sq-btn sq-btn-wa" href={`https://wa.me/${d.wa}`} target="_blank" rel="noopener noreferrer">واتساب</a> : null}
+                                {d.tel ? <a className="sq-btn sq-btn-call" href={`tel:+${d.tel}`}>اتصل</a> : null}
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            ) : (
             <div className="sq-soon">
                 <span className="sq-soon-badge">قريب</span>
                 <h3>خدمة التوك توك جاية قريب</h3>
                 <p>بنجمع أرقام اللي بيوصّلوا في بسيون.</p>
                 <p className="sq-soon-sub">أول ما الأرقام تتجمع، كل سواق هيبقى ليه اسمه والمنطقة وزرار اتصال.</p>
             </div>
+            )}
 
             <Link to="/" className="sq-more">ارجع للمحلات</Link>
         </div>
@@ -362,7 +444,35 @@ function AddShop() {
     const [cat, setCat] = useState('grocery');
     const [phone, setPhone] = useState('');
     const [area, setArea] = useState('');
-    const [sent, setSent] = useState(false);
+    const [website, setWebsite] = useState(''); // hidden field, bots only
+    const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
+    const [error, setError] = useState('');
+
+    const send = async () => {
+        setError('');
+        setState('sending');
+        const problem = await submitShop({ name, cat, area, phone, website });
+        if (problem) {
+            setError(problem);
+            setState('idle');
+            return;
+        }
+        setState('done');
+        fetchLiveContent();
+    };
+
+    if (state === 'done') {
+        return (
+            <div>
+                <div className="sq-hero">
+                    <h2 className="sq-hero-title">تمام، المحل اتضاف</h2>
+                    <p className="sq-hero-sub">{name} بقى ظاهر في الدليل</p>
+                </div>
+                <p className="sq-note sq-note-strong">افتح الدليل وهتلاقيه في قسمه. لو في غلطة في البيانات، ابعت لنا ونصلحها.</p>
+                <Link to="/" className="sq-more">ارجع للدليل</Link>
+            </div>
+        );
+    }
 
     return (
         <div>
@@ -372,11 +482,10 @@ function AddShop() {
             </div>
 
             <p className="sq-note sq-note-strong">
-                دي معاينة بس: الفورم مش موصول بأي حاجة. مفيش بيانات بتتسجل، ومفيش حاجة بتتبعت، ومفيش حد هيتواصل معاك.
-                الإضافة بتتعمل يدوي في الدليل.
+                املا البيانات واضغط إضافة، والمحل بيظهر في الدليل على طول. اكتب رقم موبايلك الحقيقي، لأنه بيظهر للناس زرار اتصال وواتساب.
             </p>
 
-            <form className="sq-form" onSubmit={(event) => { event.preventDefault(); setSent(true); }}>
+            <form className="sq-form" onSubmit={(event) => { event.preventDefault(); if (state !== 'sending') send(); }}>
                 <label>
                     اسم المحل
                     <input value={name} onChange={(event) => setName(event.target.value)} placeholder="مثال: سوبر ماركت الخير" />
@@ -388,133 +497,28 @@ function AddShop() {
                     </select>
                 </label>
                 <label>
-                    التليفون
+                    التليفون (موبايل)
                     <input value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" dir="ltr" placeholder="01xxxxxxxxx" />
                 </label>
                 <label>
                     المنطقة أو العلامة
                     <input value={area} onChange={(event) => setArea(event.target.value)} placeholder="مثال: شارع ٢٣ يوليو، أمام البريد" />
                 </label>
-                <button type="button" className="sq-cta" onClick={() => setSent(true)}>اعرض المعاينة</button>
+                <label className="sq-hp" aria-hidden="true">
+                    الموقع
+                    <input tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} />
+                </label>
+                {error ? <p className="sq-bad">{error}</p> : null}
+                <button type="submit" className="sq-cta" disabled={state === 'sending' || !name.trim() || !phone.trim()}>
+                    {state === 'sending' ? 'ثواني...' : 'أضف المحل'}
+                </button>
             </form>
-
-            {sent ? (
-                <div className="sq-panel sq-preview">
-                    <h3>معاينة</h3>
-                    <InfoRow label="المحل" value={name || 'من غير اسم'} />
-                    <InfoRow label="النوع" value={catOf(cat)?.label ?? ''} />
-                    <InfoRow label="التليفون" value={phone || 'من غير رقم'} />
-                    <InfoRow label="المنطقة" value={area || 'من غير منطقة'} />
-                    <p className="sq-fine">دي معاينة على الشاشة بس. مفيش حاجة اتبعتت ولا اتسجلت.</p>
-                </div>
-            ) : null}
-        </div>
-    );
-}
-
-function Mod() {
-    const withPhone = shops.filter((shop) => shop.phone);
-    const noPhone = shops.filter((shop) => !shop.phone);
-    const noArea = shops.filter((shop) => !shop.area || !shop.area.trim());
-    const withHours = shops.filter((shop) => shop.hours);
-
-    const grouped = categories.map((cat) => ({
-        cat,
-        list: shops.filter((shop) => shop.cat === cat.key),
-    }));
-
-    return (
-        <div className="sq-mod">
-            <div className="sq-hero sq-hero-shop">
-                <Link to="/" className="sq-back">رجوع</Link>
-                <h2 className="sq-hero-title">لوحة الموديراتور</h2>
-                <p className="sq-hero-sub">كل محلات الدليل قسم قسم — والناقص واضح</p>
-            </div>
-
-            <p className="sq-note sq-note-strong">
-                الصفحة دي بتقرا نفس بيانات الدليل اللي المتصفح بيعرضها. مفيش عدّاد زوار ولا تتبع هنا:
-                الاستضافة مش بتوفّر أرقام زيارات، والصفحة مش بتسجّل مين فتحها ولا إمتى.
-            </p>
-
-            <div className="sq-panel">
-                <InfoRow label="محلات في الدليل" value={ar(shops.length)} />
-                <InfoRow label="أقسام" value={ar(categories.length)} />
-                <InfoRow label="فيها رقم تليفون" value={ar(withPhone.length)} />
-                <InfoRow label="ناقصها رقم" value={<span className="sq-mod-flag">{ar(noPhone.length)}</span>} />
-                <InfoRow label="فيها مكان مكتوب" value={ar(shops.length - noArea.length)} />
-                <InfoRow label="فيها مواعيد" value={ar(withHours.length)} />
-            </div>
-
-            <section className="sq-mod-fix">
-                <h3 className="sq-mod-title">محتاج تصليح — من غير رقم تليفون ({ar(noPhone.length)})</h3>
-                {noPhone.length === 0 ? (
-                    <p className="sq-empty">مفيش حاجة ناقصة.</p>
-                ) : (
-                    <div className="sq-list">
-                        {noPhone.map((shop) => (
-                            <article key={shop.id} className="sq-mod-fixcard">
-                                <Link to={`/shop/${shop.id}`} className="sq-mod-name">{shop.name}</Link>
-                                <p className="sq-mod-sub">{catOf(shop.cat)?.short} · {shop.area}</p>
-                                <span className="sq-bad">ناقص رقم</span>
-                            </article>
-                        ))}
-                    </div>
-                )}
-                <p className="sq-fine">الرقم بيتجاب من صفحة المحل على خرائط جوجل. لو عارفه، ابعته وهيتضاف للدليل.</p>
-            </section>
-
-            {noArea.length === 0 ? (
-                <p className="sq-fine">كل المحلات ليها مكان مكتوب — مفيش عنوان ناقص.</p>
-            ) : (
-                <section className="sq-mod-fix">
-                    <h3 className="sq-mod-title">محتاج تصليح — من غير مكان ({ar(noArea.length)})</h3>
-                    <div className="sq-list">
-                        {noArea.map((shop) => (
-                            <article key={shop.id} className="sq-mod-fixcard">
-                                <Link to={`/shop/${shop.id}`} className="sq-mod-name">{shop.name}</Link>
-                                <p className="sq-mod-sub">{catOf(shop.cat)?.short}</p>
-                                <span className="sq-bad">ناقص مكان</span>
-                            </article>
-                        ))}
-                    </div>
-                </section>
-            )}
-
-            {grouped.map(({ cat, list }) => (
-                <section key={cat.key} className="sq-mod-group">
-                    <div className="sq-mod-head">
-                        <h3>{cat.label}</h3>
-                        <span className="sq-mod-count">{ar(list.length)}</span>
-                    </div>
-                    {list.map((shop) => (
-                        <div key={shop.id} className="sq-mod-row">
-                            <div className="sq-mod-main">
-                                <Link to={`/shop/${shop.id}`} className="sq-mod-name">{shop.name}</Link>
-                                <p className="sq-mod-sub">
-                                    {shop.area}
-                                    {shop.hours ? '' : ' · من غير مواعيد'}
-                                </p>
-                            </div>
-                            <div className="sq-mod-side">
-                                {shop.phone ? (
-                                    shop.tel ? (
-                                        <a className="sq-mod-phone" href={`tel:+${shop.tel}`} dir="ltr">{shop.phone}</a>
-                                    ) : (
-                                        <span className="sq-mod-phone" dir="ltr">{shop.phone}</span>
-                                    )
-                                ) : (
-                                    <span className="sq-bad">ناقص رقم</span>
-                                )}
-                            </div>
-                        </div>
-                    ))}
-                </section>
-            ))}
         </div>
     );
 }
 
 function About() {
+    const shops = useShops();
     const withPhone = shops.filter((shop) => shop.phone).length;
     const withHours = shops.filter((shop) => shop.hours).length;
     const delivery = shops.filter((shop) => shop.delivery).length;
@@ -545,38 +549,129 @@ function Tabs() {
         <nav className="sq-tabs" aria-label="أقسام الدليل">
             <NavLink to="/" end className="sq-tab"><span>المحلات</span></NavLink>
             <NavLink to="/add" className="sq-tab"><span>أضف محلك</span></NavLink>
-            <NavLink to="/mod" className="sq-tab"><span>الموديراتور</span></NavLink>
+            <NavLink to="/blog" className="sq-tab"><span>المدونة</span></NavLink>
             <NavLink to="/about" className="sq-tab"><span>عن الدليل</span></NavLink>
         </nav>
     );
 }
 
-export function App() {
+const fmtDate = (iso: string) => {
+    const d = new Date(iso + 'T12:00:00');
+    return isNaN(d.getTime()) ? iso : d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+};
+
+function Blog() {
+    const { posts } = useContent();
+    const list = posts.filter((p) => !p.draft).sort((a, b) => b.date.localeCompare(a.date));
     return (
-        <FileCard lang="ar" dir="rtl">
-            <div className="sq-app">
-                <header className="sq-hero sq-hero-home">
-                    <h1 className="sq-brand">سوق بسيون</h1>
-                    <p className="sq-hero-sub">محلات ومطاعم بسيون — اطلب وهنوصّلك</p>
-                </header>
-
-                <InstallBar />
-
-                <Routes>
-                    <Route path="/" element={<Directory />} />
-                    <Route path="/restaurants" element={<Directory startCat="restaurant" />} />
-                    <Route path="/tuk-tuk" element={<TukTuk />} />
-                    <Route path="/add" element={<AddShop />} />
-                    <Route path="/mod" element={<Mod />} />
-                    <Route path="/about" element={<About />} />
-                    {shops.map((shop) => (
-                        <Route key={shop.id} path={`/shop/${shop.id}`} element={<ShopPage id={shop.id} />} />
-                    ))}
-                </Routes>
-
-                <Tabs />
-                <Closing>نسخة أولى من الدليل. البيانات من خرائط جوجل، اتشيكت {CHECKED}.</Closing>
+        <div className="sq-stack">
+            <div className="sq-hero">
+                <h2 className="sq-hero-title">مدونة سوق بسيون</h2>
+                <p className="sq-hero-sub">أخبار السوق ونصايح وحكايات التجار</p>
             </div>
-        </FileCard>
+            {list.length === 0 ? <p className="sq-empty">لسه مفيش مقالات.</p> : null}
+            <div className="sq-list">
+                {list.map((p) => (
+                    <article key={p.slug} className="sq-post-card">
+                        <span className="sq-post-tag">{p.tag}</span>
+                        <Link to={`/blog/${p.slug}`} className="sq-name">{p.title}</Link>
+                        <p className="sq-meta">{p.excerpt}</p>
+                        <p className="sq-fine">{fmtDate(p.date)}</p>
+                    </article>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function PostBody({ body }: { body: string }) {
+    return (
+        <div className="sq-post-body">
+            {body.split(/\n\s*\n/).map((block, i) => {
+                const lines = block.split('\n').filter(Boolean);
+                if (lines.length && lines.every((l) => l.startsWith('- '))) {
+                    return <ul key={i}>{lines.map((l, j) => <li key={j}>{l.slice(2)}</li>)}</ul>;
+                }
+                if (block.startsWith('## ')) {
+                    return (
+                        <React.Fragment key={i}>
+                            <h3>{block.slice(3).split('\n')[0]}</h3>
+                            {block.split('\n').slice(1).join('\n').trim() ? <p>{block.split('\n').slice(1).join('\n').trim()}</p> : null}
+                        </React.Fragment>
+                    );
+                }
+                return <p key={i}>{block}</p>;
+            })}
+        </div>
+    );
+}
+
+function PostPage({ slug }: { slug: string }) {
+    const { posts } = useContent();
+    const post: Post | undefined = posts.find((p) => p.slug === slug && !p.draft);
+    if (!post) {
+        return (
+            <div className="sq-empty">
+                <p>المقال مش موجود.</p>
+                <Link className="sq-more" to="/blog">ارجع للمدونة</Link>
+            </div>
+        );
+    }
+    return (
+        <div>
+            <div className="sq-hero sq-hero-shop">
+                <Link to="/blog" className="sq-back">المدونة</Link>
+                <h2 className="sq-hero-title">{post.title}</h2>
+                <p className="sq-hero-sub">{post.tag} · {fmtDate(post.date)}</p>
+            </div>
+            <div className="sq-panel sq-text"><PostBody body={post.body} /></div>
+            <Link to="/" className="sq-more">ارجع للمحلات</Link>
+        </div>
+    );
+}
+
+function Pages() {
+    const path = usePath();
+    const shops = useShops();
+    if (path === '/') return <Directory />;
+    if (path === '/restaurants') return <Directory startCat="restaurant" />;
+    if (path === '/tuk-tuk') return <TukTuk />;
+    if (path === '/add') return <AddShop />;
+    if (path === '/about') return <About />;
+    if (path === '/blog') return <Blog />;
+    if (path === '/admin') return <Admin />;
+    if (path.startsWith('/blog/')) return <PostPage slug={decodeURIComponent(path.slice(6))} />;
+    if (path.startsWith('/shop/')) {
+        const id = decodeURIComponent(path.slice(6));
+        return shops.some((s) => s.id === id) ? <ShopPage id={id} /> : <ShopPage id="" />;
+    }
+    return <Directory />;
+}
+
+export function App() {
+    const [content, setContent] = useState<Content>(bakedContent);
+    React.useEffect(() => {
+        fetchLiveContent().then((live) => live && setContent(live));
+    }, []);
+    return (
+        <ContentCtx.Provider value={content}>
+            <GeoProvider>
+                <FileCard lang="ar" dir="rtl">
+                    <div className="sq-app">
+                        <header className="sq-hero sq-hero-home">
+                            <h1 className="sq-brand">سوق بسيون</h1>
+                            <p className="sq-hero-sub">محلات ومطاعم بسيون — اطلب وهنوصّلك</p>
+                        </header>
+
+                        <InstallBar />
+
+                        <Pages />
+
+                        <Tabs />
+                        <Closing>نسخة أولى من الدليل. البيانات من خرائط جوجل، اتشيكت {CHECKED}.</Closing>
+                    </div>
+                </FileCard>
+            </GeoProvider>
+        </ContentCtx.Provider>
     );
 }

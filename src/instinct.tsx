@@ -34,6 +34,8 @@ export function FileRouter({ children }: { children: React.ReactNode }) {
     return <RouterCtx.Provider value={{ path, navigate }}>{children}</RouterCtx.Provider>;
 }
 
+export const usePath = () => React.useContext(RouterCtx).path;
+
 export function FileCard({ children, lang, dir }: { children: React.ReactNode; lang?: string; dir?: string }) {
     return (
         <div className="file-card" lang={lang} dir={dir}>

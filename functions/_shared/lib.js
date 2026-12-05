@@ -1,0 +1,79 @@
+// Shared helpers for the Pages Functions. Bindings: env.CONTENT (KV), env.ADMIN_PASSCODE (secret).
+import seed from '../../src/content.json';
+
+export const json = (data, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+export const CATS = ['grocery', 'produce', 'pharmacy', 'mobile', 'hardware', 'clothes', 'restaurant', 'electric', 'garage'];
+
+export async function readJson(env, key, fallback) {
+    const raw = await env.CONTENT.get(key);
+    if (!raw) return fallback;
+    try { return JSON.parse(raw); } catch (e) { return fallback; }
+}
+
+export const readContent = (env) =>
+    readJson(env, 'content', { announcement: seed.announcement, posts: seed.posts, drivers: seed.drivers, shopsHidden: [], shopPhones: {} });
+export const readShops = (env) => readJson(env, 'shops', []);
+
+export async function addLog(env, kind, text) {
+    const log = await readJson(env, 'log', []);
+    log.unshift({ at: new Date().toISOString(), kind, text: String(text).slice(0, 200) });
+    await env.CONTENT.put('log', JSON.stringify(log.slice(0, 300)));
+}
+
+const enc = new TextEncoder();
+async function digest(s) {
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+}
+async function safeEqual(a, b) {
+    const [x, y] = await Promise.all([digest(a), digest(b)]);
+    let d = 0;
+    for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+    return d === 0;
+}
+
+const ip = (req) => req.headers.get('CF-Connecting-IP') || 'unknown';
+
+// Allow at most `max` hits per `windowSec` per ip+bucket (best effort; KV is eventually consistent).
+export async function limited(env, req, bucket, max, windowSec) {
+    const key = `rl:${bucket}:${ip(req)}`;
+    const n = parseInt((await env.CONTENT.get(key)) || '0', 10);
+    if (n >= max) return true;
+    await env.CONTENT.put(key, String(n + 1), { expirationTtl: Math.max(60, windowSec) });
+    return false;
+}
+
+// Returns a Response when the caller is not the admin, otherwise null.
+export async function requireAdmin(env, req) {
+    if (!env.ADMIN_PASSCODE) return json({ error: 'not_configured' }, 503);
+    if (await limited(env, req, 'admin', 30, 900)) return json({ error: 'too_many' }, 429);
+    const given = req.headers.get('X-Admin-Passcode') || '';
+    if (!given || !(await safeEqual(given, env.ADMIN_PASSCODE))) return json({ error: 'unauthorized' }, 401);
+    return null;
+}
+
+export function cleanText(v, max) {
+    return String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+export function toIntl(input) {
+    const d = String(input || '').replace(/[^0-9]/g, '');
+    if (/^01[0125][0-9]{8}$/.test(d)) return '20' + d.slice(1);
+    if (/^201[0125][0-9]{8}$/.test(d)) return d;
+    return null;
+}
+export const toLocal = (intl) => ('0' + intl.slice(2)).replace(/^(\d{3})(\d+)$/, '$1 $2');
+
+export function makeShop({ name, cat, area, phone, lat, lng }, source) {
+    const intl = phone ? toIntl(phone) : null;
+    const shop = {
+        id: 's-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        name: cleanText(name, 80), cat, area: cleanText(area, 100),
+        phone: intl ? toLocal(intl) : null, tel: intl, wa: intl,
+        hours: null, delivery: false, rating: null, reviews: 0, map: '',
+        source, createdAt: new Date().toISOString(),
+    };
+    if (typeof lat === 'number' && typeof lng === 'number' && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) { shop.lat = lat; shop.lng = lng; }
+    return shop;
+}
