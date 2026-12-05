@@ -1117,3 +1117,8 @@
 
 .sq-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .sq-new { color: var(--sq-amber); font-size: 11.5px; }
+
+.sq-maker h3 { font-size: 15px; color: var(--sq-green-deep); padding: 12px 0 4px; }
+.sq-maker p { font-size: 14.5px; line-height: 2; margin: 0 0 8px; padding-bottom: 2px; }
+.sq-admin-tabs { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 420px) { .sq-admin-tabs { grid-template-columns: repeat(6, 1fr); } }

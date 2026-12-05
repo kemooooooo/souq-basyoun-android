@@ -12,7 +12,7 @@ const slugify = (title: string) => {
 };
 const today = () => new Date().toISOString().slice(0, 10);
 
-type Tab = 'posts' | 'drivers' | 'shops' | 'notice' | 'log';
+type Tab = 'posts' | 'drivers' | 'shops' | 'notice' | 'about' | 'log';
 
 export function Admin() {
     const [pass, setPass] = React.useState(adminSession.get());
@@ -109,7 +109,7 @@ function Panel({ pass, onLogout }: { pass: string; onLogout: () => void }) {
                 <p className="sq-hero-sub">كل اللي بيظهر في التطبيق من هنا</p>
             </div>
             <nav className="sq-tabs sq-admin-tabs" aria-label="الإدارة">
-                {([['posts', 'المدونة'], ['drivers', 'التوك توك'], ['shops', 'المحلات'], ['notice', 'الإعلان'], ['log', 'السجل']] as [Tab, string][]).map(([k, label]) => (
+                {([['posts', 'المدونة'], ['drivers', 'التوك توك'], ['shops', 'المحلات'], ['notice', 'الإعلان'], ['about', 'عني'], ['log', 'السجل']] as [Tab, string][]).map(([k, label]) => (
                     <button key={k} type="button" className="sq-tab" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>
                 ))}
             </nav>
@@ -119,6 +119,7 @@ function Panel({ pass, onLogout }: { pass: string; onLogout: () => void }) {
             {!loading && tab === 'drivers' ? <Drivers content={content} commit={commit} /> : null}
             {!loading && tab === 'shops' ? <Shops content={content} commit={commit} pass={pass} shopOp={shopOp} /> : null}
             {!loading && tab === 'notice' ? <Notice content={content} commit={commit} /> : null}
+            {!loading && tab === 'about' ? <AboutEdit content={content} commit={commit} /> : null}
             {tab === 'log' ? <Log pass={pass} tick={logTick} /> : null}
             <button type="button" className="sq-reset" onClick={onLogout}>خروج</button>
         </div>
@@ -308,6 +309,19 @@ function Notice({ content, commit }: { content: Content; commit: CommitFn }) {
             <label>النص<textarea rows={4} value={n.text} onChange={(e) => setN({ ...n, text: e.target.value })} /></label>
             <label className="sq-check"><input type="checkbox" checked={n.show} onChange={(e) => setN({ ...n, show: e.target.checked })} /> إظهار الإعلان</label>
             <button type="button" className="sq-cta" onClick={() => commit({ ...content, announcement: n }, 'تعديل الإعلان: ' + n.title)}>حفظ ونشر</button>
+        </div>
+    );
+}
+
+function AboutEdit({ content, commit }: { content: Content; commit: CommitFn }) {
+    const [n, setN] = React.useState(content.about);
+    return (
+        <div className="sq-form">
+            <p className="sq-fine">النبذة اللي بتظهر في صفحة «عن التطبيق». سطر فاضي = فقرة جديدة.</p>
+            <label>العنوان<input value={n.title} onChange={(e) => setN({ ...n, title: e.target.value })} /></label>
+            <label>النص<textarea rows={6} value={n.text} onChange={(e) => setN({ ...n, text: e.target.value })} /></label>
+            <label className="sq-check"><input type="checkbox" checked={n.show} onChange={(e) => setN({ ...n, show: e.target.checked })} /> إظهار النبذة</label>
+            <button type="button" className="sq-cta" onClick={() => commit({ ...content, about: n }, 'تعديل نبذة صانع التطبيق')}>حفظ ونشر</button>
         </div>
     );
 }

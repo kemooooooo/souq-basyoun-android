@@ -519,6 +519,7 @@ function AddShop() {
 
 function About() {
     const shops = useShops();
+    const { about } = useContent();
     const withPhone = shops.filter((shop) => shop.phone).length;
     const withHours = shops.filter((shop) => shop.hours).length;
     const delivery = shops.filter((shop) => shop.delivery).length;
@@ -528,6 +529,12 @@ function About() {
                 <h2 className="sq-hero-title">عن سوق بسيون</h2>
                 <p className="sq-hero-sub">دليل محلات ومطاعم بسيون</p>
             </div>
+            {about.show && about.text.trim() ? (
+                <section className="sq-panel sq-maker">
+                    <h3>{about.title || 'عن صانع التطبيق'}</h3>
+                    {about.text.split(/\n+/).filter(Boolean).map((line, i) => <p key={i}>{line}</p>)}
+                </section>
+            ) : null}
             <div className="sq-panel">
                 <InfoRow label="أماكن في الدليل" value={ar(shops.length)} />
                 <InfoRow label="فيها رقم تليفون" value={ar(withPhone)} />
@@ -550,7 +557,7 @@ function Tabs() {
             <NavLink to="/" end className="sq-tab"><span>المحلات</span></NavLink>
             <NavLink to="/add" className="sq-tab"><span>أضف محلك</span></NavLink>
             <NavLink to="/blog" className="sq-tab"><span>المدونة</span></NavLink>
-            <NavLink to="/about" className="sq-tab"><span>عن الدليل</span></NavLink>
+            <NavLink to="/about" className="sq-tab"><span>عن التطبيق</span></NavLink>
         </nav>
     );
 }

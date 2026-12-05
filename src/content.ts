@@ -16,8 +16,11 @@ export type Post = {
 
 export type Announcement = { show: boolean; title: string; text: string };
 
+export type About = { show: boolean; title: string; text: string };
+
 export type Content = {
     announcement: Announcement;
+    about: About;
     posts: Post[];
     drivers: Driver[];
     shopsAdded: Shop[];
@@ -27,9 +30,12 @@ export type Content = {
 
 export const defaultAnnouncement: Announcement = { show: true, title: 'قريبًا', text: '' };
 
-export const emptyContent: Content = { announcement: defaultAnnouncement, posts: [], drivers: [], shopsAdded: [], shopsHidden: [], shopPhones: {} };
+export const defaultAbout: About = { show: true, title: 'عن صانع التطبيق', text: '' };
+
+export const emptyContent: Content = { announcement: defaultAnnouncement, about: defaultAbout, posts: [], drivers: [], shopsAdded: [], shopsHidden: [], shopPhones: {} };
 
 export const normalize = (raw: Partial<Content> | null | undefined): Content => ({
+    about: raw?.about && typeof raw.about === 'object' ? { ...defaultAbout, ...raw.about } : (baked as unknown as Content).about ?? defaultAbout,
     announcement: raw?.announcement && typeof raw.announcement === 'object' ? { ...defaultAnnouncement, ...raw.announcement } : defaultAnnouncement,
     posts: Array.isArray(raw?.posts) ? raw!.posts! : [],
     drivers: Array.isArray(raw?.drivers) ? raw!.drivers! : [],

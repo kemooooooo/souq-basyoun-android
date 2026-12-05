@@ -12,8 +12,12 @@ export async function readJson(env, key, fallback) {
     try { return JSON.parse(raw); } catch (e) { return fallback; }
 }
 
-export const readContent = (env) =>
-    readJson(env, 'content', { announcement: seed.announcement, posts: seed.posts, drivers: seed.drivers, shopsHidden: [], shopPhones: {} });
+// Fields added later (about) fall back to the seed when an older saved copy lacks them.
+export const readContent = async (env) => {
+    const saved = await readJson(env, 'content', null);
+    if (!saved) return { announcement: seed.announcement, about: seed.about, posts: seed.posts, drivers: seed.drivers, shopsHidden: [], shopPhones: {} };
+    return { ...saved, about: saved.about || seed.about };
+};
 export const readShops = (env) => readJson(env, 'shops', []);
 
 export async function addLog(env, kind, text) {

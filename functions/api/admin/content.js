@@ -19,6 +19,9 @@ export async function onRequestPut({ env, request }) {
         announcement: b.announcement
             ? { show: Boolean(b.announcement.show), title: cleanText(b.announcement.title, 80), text: cleanText(b.announcement.text, 600) }
             : old.announcement,
+        about: b.about
+            ? { show: Boolean(b.about.show), title: cleanText(b.about.title, 80), text: String(b.about.text || '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').slice(0, 1200) }
+            : old.about,
         posts, drivers,
         shopsHidden: (Array.isArray(b.shopsHidden) ? b.shopsHidden : old.shopsHidden).map((x) => cleanText(x, 60)).slice(0, 1000),
         shopPhones: b.shopPhones && typeof b.shopPhones === 'object' ? Object.fromEntries(Object.entries(b.shopPhones).slice(0, 1000).map(([k, v]) => [cleanText(k, 60), cleanText(v, 20)])) : old.shopPhones,
