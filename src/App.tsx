@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Closing, FileCard, Link, NavLink, TextLink, usePath } from '@instinct/files';
 import { categories, type Shop } from './shops';
-import type { Driver } from './drivers';
+import type { Driver, DriverType } from './drivers';
+import { driverTypes, driverTypeLabel, hoursLabel } from './drivers';
 import { ContentCtx, bakedContent, fetchLiveContent, submitShop, mergedShops, useContent, type Content, type Post } from './content';
 import { GeoPrompt, GeoProvider, coordsOf, directionsUrl, distanceKm, fmtDistance, useGeo, type Pos } from './geo';
 import { Admin } from './admin';
@@ -262,7 +263,7 @@ function Directory({ startCat }: { startCat?: string }) {
             <Link to="/tuk-tuk" className="sq-tuk">
                 <span className="sq-tuk-text">
                     <span className="sq-tuk-title">توك توك وتوصيل</span>
-                    <span className="sq-tuk-sub">سواقين توصيل — قسم لوحده، مش محلات</span>
+                    <span className="sq-tuk-sub">توك توك، عربية، نص نقل، جامبو، تروسيكل، سوزوكي فان — قسم لوحده، مش محلات</span>
                 </span>
                 <span className="sq-tuk-arrow" aria-hidden="true">‹</span>
             </Link>
@@ -314,7 +315,7 @@ function ShopPage({ id }: { id: string }) {
         return (
             <div className="sq-empty">
                 <p>المحل مش موجود في الدليل.</p>
-                <Link className="sq-more" to="/">ارجع للدليل</Link>
+                <Link className="sq-more" to="/shops">ارجع للدليل</Link>
             </div>
         );
     }
@@ -325,7 +326,7 @@ function ShopPage({ id }: { id: string }) {
     return (
         <div>
             <div className="sq-hero sq-hero-shop">
-                <Link to="/" className="sq-back">رجوع</Link>
+                <Link to="/shops" className="sq-back">رجوع</Link>
                 <span className="sq-avatar sq-avatar-big" aria-hidden="true">{initial(shop.name)}</span>
                 <h2 className="sq-hero-title">{shop.name}</h2>
                 <p className="sq-hero-sub">{cat?.label} · {shop.area} · بسيون</p>
@@ -403,6 +404,8 @@ function ShopPage({ id }: { id: string }) {
 
 function TukTuk() {
     const { drivers } = useContent();
+    const [kind, setKind] = React.useState<'all' | DriverType>('all');
+    const shown = kind === 'all' ? drivers : drivers.filter((d: Driver) => (d.type || 'tuk') === kind);
     return (
         <div>
             <div className="sq-hero">
@@ -410,15 +413,22 @@ function TukTuk() {
                 <p className="sq-hero-sub">قسم لوحده، مش محلات</p>
             </div>
 
-            {drivers.length > 0 ? (
+            {drivers.length > 0 ? (<>
+                <div className="sq-chips" role="group" aria-label="نوع السواق">
+                    {([{ key: 'all', label: 'الكل' }, ...driverTypes] as { key: 'all' | DriverType; label: string }[]).map((t) => (
+                        <button key={t.key} type="button" className={'sq-chip' + (kind === t.key ? ' is-on' : '')} aria-pressed={kind === t.key} onClick={() => setKind(t.key)}>{t.label}</button>
+                    ))}
+                </div>
+                {shown.length === 0 ? <p className="sq-fine" style={{ textAlign: 'center', margin: '16px 0' }}>مفيش سواقين من النوع ده لسه.</p> : null}
                 <div className="sq-list">
-                    {drivers.map((d: Driver) => (
+                    {shown.map((d: Driver) => (
                         <article key={d.id} className="sq-card">
                             <div className="sq-card-body">
                                 <span className="sq-avatar" aria-hidden="true">{d.name.charAt(0)}</span>
                                 <div className="sq-card-text">
                                     <span className="sq-name">{d.name}</span>
-                                    <p className="sq-meta">{d.area}</p>
+                                    <p className="sq-meta"><span className="sq-badge">{driverTypeLabel(d.type)}</span> {d.area}</p>
+                                    <p className="sq-meta">{hoursLabel(d.from, d.to)}</p>
                                 </div>
                             </div>
                             <div className="sq-actions">
@@ -428,16 +438,16 @@ function TukTuk() {
                         </article>
                     ))}
                 </div>
-            ) : (
+            </>) : (
             <div className="sq-soon">
                 <span className="sq-soon-badge">قريب</span>
-                <h3>خدمة التوك توك جاية قريب</h3>
-                <p>بنجمع أرقام اللي بيوصّلوا في بسيون.</p>
+                <h3>السواقين جايين قريب</h3>
+                <p>بنجمع أرقام التكاتك والعربيات ونص النقل والجامبو والتروسيكلات وسوزوكي فان في بسيون.</p>
                 <p className="sq-soon-sub">أول ما الأرقام تتجمع، كل سواق هيبقى ليه اسمه والمنطقة وزرار اتصال.</p>
             </div>
             )}
 
-            <Link to="/" className="sq-more">ارجع للمحلات</Link>
+            <Link to="/shops" className="sq-more">ارجع للمحلات</Link>
         </div>
     );
 }
@@ -472,7 +482,7 @@ function AddShop() {
                     <p className="sq-hero-sub">{name} بقى ظاهر في الدليل</p>
                 </div>
                 <p className="sq-note sq-note-strong">افتح الدليل وهتلاقيه في قسمه. لو في غلطة في البيانات، ابعت لنا ونصلحها.</p>
-                <Link to="/" className="sq-more">ارجع للدليل</Link>
+                <Link to="/shops" className="sq-more">ارجع للدليل</Link>
             </div>
         );
     }
@@ -557,9 +567,10 @@ function About() {
 function Tabs() {
     return (
         <nav className="sq-tabs" aria-label="أقسام الدليل">
-            <NavLink to="/" end className="sq-tab"><span>المحلات</span></NavLink>
+            <NavLink to="/" end className="sq-tab"><span>البازار</span></NavLink>
+            <NavLink to="/tuk-tuk" className="sq-tab"><span>السواقين</span></NavLink>
+            <NavLink to="/shops" className="sq-tab"><span>المحلات</span></NavLink>
             <NavLink to="/add" className="sq-tab"><span>أضف محلك</span></NavLink>
-            <NavLink to="/bazaar" className="sq-tab"><span>البازار</span></NavLink>
             <NavLink to="/blog" className="sq-tab"><span>المدونة</span></NavLink>
             <NavLink to="/about" className="sq-tab"><span>عن التطبيق</span></NavLink>
         </nav>
@@ -638,7 +649,7 @@ function PostPage({ slug }: { slug: string }) {
                 <p className="sq-hero-sub">{post.tag} · {fmtDate(post.date)}</p>
             </div>
             <div className="sq-panel sq-text"><PostBody body={post.body} /></div>
-            <Link to="/" className="sq-more">ارجع للمحلات</Link>
+            <Link to="/shops" className="sq-more">ارجع للمحلات</Link>
         </div>
     );
 }
@@ -646,13 +657,13 @@ function PostPage({ slug }: { slug: string }) {
 function Pages() {
     const path = usePath();
     const shops = useShops();
-    if (path === '/') return <Directory />;
+    if (path === '/' || path === '/bazaar') return <Bazaar />;
+    if (path === '/shops') return <Directory />;
     if (path === '/restaurants') return <Directory startCat="restaurant" />;
     if (path === '/tuk-tuk') return <TukTuk />;
     if (path === '/add') return <AddShop />;
     if (path === '/about') return <About />;
     if (path === '/blog') return <Blog />;
-    if (path === '/bazaar') return <Bazaar />;
     if (path === '/bazaar/join') return <BazaarJoin />;
     if (path.startsWith('/bazaar/')) return <Shelf id={decodeURIComponent(path.slice(8))} />;
     if (path.startsWith('/v/')) return <VendorPage token={path.slice(3)} />;

@@ -342,12 +342,12 @@ export function Shelf({ id }: { id: string }) {
     const vendors = useBazaar();
     if (vendors === null) return <p className="sq-empty">بنحمّل...</p>;
     const v = vendors.find((x) => x.id === id);
-    if (!v) return <div className="sq-empty"><p>الرف ده مش موجود.</p><Link className="sq-more" to="/bazaar">ارجع للبازار</Link></div>;
+    if (!v) return <div className="sq-empty"><p>الرف ده مش موجود.</p><Link className="sq-more" to="/">ارجع للبازار</Link></div>;
     const intl = v.phone && /^201[0125][0-9]{8}$/.test(v.phone) ? v.phone : null;
     return (
         <div className="sq-shelf">
             <div className="sq-hero sq-hero-shop">
-                <Link to="/bazaar" className="sq-back">رجوع</Link>
+                <Link to="/" className="sq-back">رجوع</Link>
                 <span className="sq-avatar sq-avatar-big" aria-hidden="true">{v.name.charAt(0)}</span>
                 <h2 className="sq-hero-title">{v.name}</h2>
                 <p className="sq-hero-sub">{['رف في بازار بسيون', v.area].filter(Boolean).join(' · ')}</p>
@@ -416,7 +416,7 @@ export function BazaarJoin() {
     return (
         <div>
             <div className="sq-hero sq-hero-shop">
-                <Link to="/bazaar" className="sq-back">رجوع</Link>
+                <Link to="/" className="sq-back">رجوع</Link>
                 <h2 className="sq-hero-title">اعمل رفّك في البازار</h2>
                 <p className="sq-hero-sub">مجاني. دقيقتين وتبقى ظاهر للناس.</p>
             </div>

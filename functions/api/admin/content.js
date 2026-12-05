@@ -12,7 +12,7 @@ export async function onRequestPut({ env, request }) {
         excerpt: cleanText(p.excerpt, 300), body: latinDigits(String(p.body || '').slice(0, 20000)), ...(p.draft ? { draft: true } : {}),
     }));
     const drivers = (Array.isArray(b.drivers) ? b.drivers : old.drivers).slice(0, 300).map((d) => ({
-        id: cleanText(d.id, 40), name: cleanText(d.name, 80), area: cleanText(d.area, 100),
+        id: cleanText(d.id, 40), from: /^([01]\d|2[0-3]):[0-5]\d$/.test(d.from || '') && /^([01]\d|2[0-3]):[0-5]\d$/.test(d.to || '') ? d.from : '', to: /^([01]\d|2[0-3]):[0-5]\d$/.test(d.from || '') && /^([01]\d|2[0-3]):[0-5]\d$/.test(d.to || '') ? d.to : '', type: ['tuk', 'car', 'half', 'jumbo', 'tri', 'van'].includes(d.type) ? d.type : 'tuk', name: cleanText(d.name, 80), area: cleanText(d.area, 100),
         tel: /^201[0125]\d{8}$/.test(d.tel || '') ? d.tel : null, wa: /^201[0125]\d{8}$/.test(d.wa || '') ? d.wa : null,
     }));
     const next = {

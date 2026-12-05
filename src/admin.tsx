@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from '@instinct/files';
 import { ProductsEditor, ShareRow, adminApi, adminUpload, editLink, shelfLink, errText, type Product, type Vendor } from './vendor';
 import { categories, type Shop } from './shops';
+import { driverTypes, driverTypeLabel, hoursLabel, type DriverType } from './drivers';
 import {
     adminSession, verifyAdmin, loadForEdit, saveContent, addShopApi, deleteShopApi, loadLog, emptyContent, mergedShops, toIntl, toLocal,
     type Content, type Post,
@@ -115,7 +116,7 @@ function Panel({ pass, onLogout }: { pass: string; onLogout: () => void }) {
                 <p className="sq-hero-sub">كل اللي بيظهر في التطبيق من هنا</p>
             </div>
             <nav className="sq-tabs sq-admin-tabs" aria-label="الإدارة">
-                {([['posts', 'المدونة'], ['drivers', 'التوك توك'], ['shops', 'المحلات'], ['bazaar', 'البازار'], ['notice', 'الإعلان'], ['about', 'عني'], ['log', 'السجل']] as [Tab, string][]).map(([k, label]) => (
+                {([['posts', 'المدونة'], ['drivers', 'السواقين'], ['shops', 'المحلات'], ['bazaar', 'البازار'], ['notice', 'الإعلان'], ['about', 'عني'], ['log', 'السجل']] as [Tab, string][]).map(([k, label]) => (
                     <button key={k} type="button" className="sq-tab" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>
                 ))}
             </nav>
@@ -190,28 +191,36 @@ function Drivers({ content, commit }: { content: Content; commit: CommitFn }) {
     const [name, setName] = React.useState('');
     const [area, setArea] = React.useState('');
     const [phone, setPhone] = React.useState('');
+    const [type, setType] = React.useState<DriverType>('tuk');
+    const [from, setFrom] = React.useState('');
+    const [to, setTo] = React.useState('');
     const [err, setErr] = React.useState('');
     const add = async () => {
         const intl = toIntl(phone);
         if (!name.trim()) return setErr('اكتب الاسم');
+        if ((from && !to) || (!from && to)) return setErr('اكتب ميعاد البداية والنهاية، أو سيبهم فاضيين لطول اليوم');
         if (!intl) return setErr('الرقم لازم يبقى موبايل مصري صحيح (01xxxxxxxxx)');
         setErr('');
-        const driver = { id: 'd-' + Date.now().toString(36), name: name.trim(), area: area.trim(), tel: intl, wa: intl };
-        if (await commit({ ...content, drivers: [...content.drivers, driver] }, `إضافة سواق توك توك: ${driver.name}`)) { setName(''); setArea(''); setPhone(''); }
+        const driver = { type, from, to, id: 'd-' + Date.now().toString(36), name: name.trim(), area: area.trim(), tel: intl, wa: intl };
+        if (await commit({ ...content, drivers: [...content.drivers, driver] }, `إضافة سواق (${driverTypeLabel(type)}): ${driver.name}`)) { setName(''); setArea(''); setPhone(''); setType('tuk'); setFrom(''); setTo(''); }
     };
     return (
         <div className="sq-stack">
             <p className="sq-fine">ضيف الرقم بس لو متأكد منه. مفيش رقم بيتخمّن.</p>
             <div className="sq-form">
+                <label>النوع<select value={type} onChange={(e) => setType(e.target.value as DriverType)}>{driverTypes.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</select></label>
                 <label>الاسم<input value={name} onChange={(e) => setName(e.target.value)} /></label>
                 <label>المنطقة<input value={area} onChange={(e) => setArea(e.target.value)} /></label>
                 <label>الموبايل<input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" inputMode="tel" placeholder="01xxxxxxxxx" /></label>
+                <label>شغال من<input type="time" value={from} onChange={(e) => setFrom(e.target.value)} dir="ltr" /></label>
+                <label>لحد<input type="time" value={to} onChange={(e) => setTo(e.target.value)} dir="ltr" /></label>
+                <p className="sq-fine">سيبهم فاضيين لو شغال طول اليوم.</p>
                 {err ? <p className="sq-bad">{err}</p> : null}
                 <button type="button" className="sq-cta" onClick={add}>إضافة</button>
             </div>
             {content.drivers.map((d) => (
                 <div key={d.id} className="sq-mod-row">
-                    <div className="sq-mod-main"><span className="sq-mod-name">{d.name}</span><p className="sq-mod-sub">{d.area}</p></div>
+                    <div className="sq-mod-main"><span className="sq-mod-name">{d.name}</span><p className="sq-mod-sub">{driverTypeLabel(d.type)} · {d.area} · {hoursLabel(d.from, d.to)}</p></div>
                     <div className="sq-mod-side">
                         <span className="sq-mod-phone" dir="ltr">{d.tel ? toLocal(d.tel) : ''}</span>
                         <button type="button" className="sq-mini sq-mini-bad" onClick={() => window.confirm('تحذف؟') && commit({ ...content, drivers: content.drivers.filter((x) => x.id !== d.id) }, `حذف سواق: ${d.name}`)}>حذف</button>

@@ -1,4 +1,4 @@
-const CACHE = 'souq-basyoun-v5';
+const CACHE = 'souq-basyoun-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -16,6 +16,9 @@ self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
     if (new URL(request.url).origin !== self.location.origin) return;
+    // live data is never served from the cache (vendor edits must show up at once); only photos are cached
+    const u = new URL(request.url);
+    if (u.pathname.startsWith('/api/') && !u.pathname.startsWith('/api/photo/')) return;
     event.respondWith(
         caches.match(request).then((cached) => {
             const network = fetch(request).then((response) => {
