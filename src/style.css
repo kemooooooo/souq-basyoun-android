@@ -1694,3 +1694,21 @@
     animation: none !important;
     opacity: 1 !important;
 }
+
+
+/* Inner page headers: boutique cards, so the teal brand bar stays the only heavy block. */
+.sq-hero:not(.sq-hero-home):not(.sq-hero-shop) {
+    background: #ffffff;
+    color: var(--sq-ink);
+    border: 1px solid var(--sq-line);
+    box-shadow: var(--sq-shadow);
+}
+.sq-hero:not(.sq-hero-home):not(.sq-hero-shop)::after {
+    display: none;
+}
+.sq-hero:not(.sq-hero-home):not(.sq-hero-shop) .sq-hero-title {
+    color: var(--sq-green);
+}
+.sq-hero:not(.sq-hero-home):not(.sq-hero-shop) .sq-hero-sub {
+    color: #56655e;
+}

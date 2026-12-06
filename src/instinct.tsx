@@ -5,6 +5,16 @@ type RouterValue = { path: string; navigate: (to: string) => void };
 
 const RouterCtx = React.createContext<RouterValue>({ path: '/', navigate: () => {} });
 
+// The last list-ish screen the user was on, so a shop's back link returns there and not always to the bazaar.
+let returnPath = '/shops';
+const rememberPath = (path: string) => {
+    if (!path) return;
+    if (path.startsWith('/shop/') || path.startsWith('/stats/') || path.startsWith('/v/')) return;
+    if (path === '/') return;
+    returnPath = path;
+};
+export const getReturnPath = () => returnPath;
+
 // A page served by the Functions (a shop, the numbers page) hands the app its route, so it opens
 // straight on that screen without a redirect. It is read once.
 const takeInitialPath = (): string => {
@@ -24,6 +34,9 @@ const readPath = () => {
 
 export function FileRouter({ children }: { children: React.ReactNode }) {
     const [path, setPath] = React.useState(readPath);
+    const pathRef = React.useRef(path);
+    pathRef.current = path;
+    rememberPath(path);
 
     React.useEffect(() => {
         const onHash = () => {
@@ -35,6 +48,7 @@ export function FileRouter({ children }: { children: React.ReactNode }) {
     }, []);
 
     const navigate = React.useCallback((to: string) => {
+        rememberPath(path);
         if (path === to) {
             window.scrollTo(0, 0);
             return;
@@ -79,9 +93,10 @@ export function Link({ to, className, children }: { to: string; className?: stri
     );
 }
 
-export function NavLink({ to, className, children, end }: { to: string; className?: string; children: React.ReactNode; end?: boolean }) {
+export function NavLink({ to, className, children, end, also }: { to: string; className?: string; children: React.ReactNode; end?: boolean; also?: string[] }) {
     const { path, navigate } = React.useContext(RouterCtx);
-    const active = end ? path === to : path === to || path.startsWith(to + '/');
+    const extra = also ? also.includes(path) : false;
+    const active = extra || (end ? path === to : path === to || path.startsWith(to + '/'));
     return (
         <a
             href={'#' + to}

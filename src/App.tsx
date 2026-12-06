@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Closing, FileCard, Link, NavLink, TextLink, usePath } from '@instinct/files';
+import { Closing, FileCard, Link, NavLink, TextLink, usePath, getReturnPath } from '@instinct/files';
 import { categories, type Shop } from './shops';
 import type { Driver, DriverType } from './drivers';
 import { driverTypes, driverTypeLabel, hoursLabel } from './drivers';
@@ -322,6 +322,9 @@ function ShopPage({ id }: { id: string }) {
     React.useEffect(() => {
         const el = ctaRef.current;
         if (!el || typeof IntersectionObserver === 'undefined') return;
+        const below = () => el.getBoundingClientRect().top > window.innerHeight - 80;
+        if (below()) setBarOn(true);
+        if (typeof IntersectionObserver === 'undefined') return;
         const observer = new IntersectionObserver((entries) => setBarOn(!entries[0].isIntersecting), { rootMargin: '0px 0px -96px 0px' });
         observer.observe(el);
         return () => observer.disconnect();
@@ -346,7 +349,7 @@ function ShopPage({ id }: { id: string }) {
     return (
         <div>
             <div className="sq-hero sq-hero-shop">
-                <Link to="/shops" className="sq-back">رجوع</Link>
+                <Link to={getReturnPath()} className="sq-back">رجوع</Link>
                 <span className="sq-avatar sq-avatar-big" aria-hidden="true">{initial(shop.name)}</span>
                 <h2 className="sq-hero-title">{shop.name}</h2>
                 <p className="sq-hero-sub">{cat?.label} · {shop.area} · بسيون</p>
@@ -599,7 +602,7 @@ function About() {
 function Tabs() {
     return (
         <nav className="sq-tabs" aria-label="أقسام الدليل">
-            <NavLink to="/" end className="sq-tab"><span>البازار</span></NavLink>
+            <NavLink to="/" end also={['/bazaar']} className="sq-tab"><span>البازار</span></NavLink>
             <NavLink to="/tuk-tuk" className="sq-tab"><span>السواقين</span></NavLink>
             <NavLink to="/shops" className="sq-tab"><span>المحلات</span></NavLink>
             <NavLink to="/add" className="sq-tab"><span>أضف محلك</span></NavLink>
@@ -723,7 +726,7 @@ function StatsPage({ id }: { id: string }) {
     return (
         <div className="sq-stack">
             <div className="sq-hero sq-hero-shop">
-                <Link to="/shops" className="sq-back">رجوع</Link>
+                <Link to={getReturnPath()} className="sq-back">رجوع</Link>
                 <h2 className="sq-hero-title">أرقام {name}</h2>
                 <p className="sq-hero-sub">كل دوسة على «اطلب على واتساب» من صفحة المحل بتتحسب هنا</p>
             </div>
