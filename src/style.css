@@ -1,16 +1,20 @@
 :root {
-    --sq-green: #12a06d;
-    --sq-green-deep: #8ae9c5;
-    --sq-amber: #f2a33c;
-    --sq-bg: #0f1613;
-    --sq-card: #17211d;
-    --sq-card-2: #1d2a25;
-    --sq-mint: #14251f;
-    --sq-ink: #e9f2ed;
-    --sq-ink-2: #9bb0a7;
-    --sq-line: #263531;
-    --sq-wa: #22b45c;
-    color-scheme: dark;
+    /* v15 light, premium palette: warm cream base, deep teal jewel, one gold accent.
+       The WhatsApp green is kept for the order button only. */
+    --sq-green: #0f5c54;
+    --sq-green-deep: #0a443e;
+    --sq-amber: #b4690e;
+    --sq-bg: #faf7f1;
+    --sq-card: #ffffff;
+    --sq-card-2: #f4efe6;
+    --sq-mint: #eaf2ef;
+    --sq-ink: #1d2b27;
+    --sq-ink-2: #6b7a73;
+    --sq-line: #e8e1d5;
+    --sq-wa: #1fa855;
+    --sq-gold: #b98a3c;
+    --sq-shadow: 0 2px 12px rgba(23, 43, 38, 0.06);
+    color-scheme: light;
 }
 
 .sq-app {
@@ -981,18 +985,19 @@
     position: sticky;
     bottom: 8px;
     z-index: 5;
-    background: var(--sq-card-2);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
     border: 1px solid var(--sq-line);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 8px 22px rgba(23, 43, 38, 0.1);
 }
 
 .sq-tab {
-    color: #a9bdb5;
+    color: var(--sq-ink-2);
 }
 
 .sq-tab[aria-current="page"] {
-    background: var(--sq-green);
-    color: #05130d;
+    background: var(--sq-mint);
+    color: var(--sq-green-deep);
 }
 
 .sq-cta {
@@ -1000,15 +1005,16 @@
 }
 
 .sq-cta-ghost {
-    background: var(--sq-card-2);
+    background: #ffffff;
     border: 1px solid var(--sq-line);
-    color: var(--sq-ink) !important;
+    color: var(--sq-green-deep) !important;
     box-shadow: none;
 }
 
 .sq-tuk {
-    background: linear-gradient(150deg, #16281f 0%, #12211b 100%);
-    border: 1px solid #234436;
+    background: linear-gradient(150deg, #ffffff 0%, #fdf8ee 100%);
+    border: 1px solid var(--sq-line);
+    box-shadow: var(--sq-shadow);
 }
 
 .sq-tuk-title {
@@ -1016,42 +1022,42 @@
 }
 
 .sq-soon {
-    background: linear-gradient(150deg, #16281f 0%, #12211b 100%);
-    border: 1px solid #234436;
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
 }
 
 .sq-note {
-    background: #2a2114;
-    border: 1px solid #4a3a1d;
-    color: #f3c98b;
+    background: #fff7e8;
+    border: 1px solid #f0e2c6;
+    color: #8a6320;
 }
 
 .sq-note-strong {
-    background: #14251f;
-    border: 1px solid #234436;
+    background: var(--sq-mint);
+    border: 1px solid #d3e6dd;
     color: var(--sq-green-deep);
 }
 
 .sq-install {
-    background: #14251f;
-    border: 1px solid #234436;
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
     color: var(--sq-green-deep);
 }
 
 .sq-avatar {
-    background: #14251f;
+    background: var(--sq-mint);
     color: var(--sq-green-deep);
-    border: 1px solid #234436;
+    border: 1px solid #d3e6dd;
 }
 
 .sq-avatar-big {
-    background: #14251f;
+    background: var(--sq-mint);
 }
 
 .sq-badge-mint {
-    background: #14251f;
+    background: var(--sq-mint);
     color: var(--sq-green-deep);
-    border-color: #234436;
+    border-color: #d3e6dd;
 }
 
 /* Section heads used on the home page */
@@ -1097,7 +1103,7 @@
 .sq-notice p { margin-top: 8px; }
 .sq-geo-actions { display: flex; gap: 8px; margin-top: 10px; }
 .sq-geo-yes, .sq-geo-no { font: inherit; font-size: 13px; border-radius: 12px; padding: 10px 14px; min-height: 44px; cursor: pointer; border: 1px solid var(--sq-line); }
-.sq-geo-yes { background: var(--sq-green); color: #06130e; font-weight: 700; border-color: transparent; flex: 1; }
+.sq-geo-yes { background: var(--sq-green); color: #ffffff; font-weight: 700; border-color: transparent; flex: 1; }
 .sq-geo-no { background: transparent; color: var(--sq-ink-2); }
 .sq-dist { color: var(--sq-green-deep); font-weight: 700; }
 .sq-sort { width: 100%; margin-bottom: 8px; min-height: 44px; }
@@ -1109,7 +1115,7 @@
 .sq-admin-tabs { grid-template-columns: repeat(5, 1fr); }
 .sq-admin-tabs .sq-tab { background: transparent; border: 0; font: inherit; font-size: 11.5px; cursor: pointer; }
 .sq-mini { font: inherit; font-size: 12px; background: var(--sq-card-2); color: var(--sq-ink); border: 1px solid var(--sq-line); border-radius: 10px; padding: 8px 10px; min-height: 36px; cursor: pointer; }
-.sq-mini-bad { color: #f1948a; }
+.sq-mini-bad { color: #b23b2e; }
 .sq-form textarea { font: inherit; background: var(--sq-card-2); color: var(--sq-ink); border: 1px solid var(--sq-line); border-radius: 12px; padding: 10px; width: 100%; box-sizing: border-box; }
 .sq-check { flex-direction: row; display: flex; gap: 8px; align-items: center; }
 .sq-mod-side { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -1155,10 +1161,11 @@
 .sq-share-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .sq-mini-wa { color: var(--sq-wa); border-color: var(--sq-wa); display: inline-flex; align-items: center; }
 
-.sq-baz-hero { background: linear-gradient(160deg, #173226, #14251f 60%, #1a2a22); border: 1px solid var(--sq-line); border-radius: 20px; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
-.sq-baz-hero h2 { margin: 0; font-size: 22px; }
-.sq-baz-hero p { margin: 0; font-size: 14px; line-height: 1.9; color: var(--sq-ink); }
-.sq-baz-hero .sq-baz-free { color: var(--sq-amber); font-weight: 700; }
+.sq-baz-hero { background: linear-gradient(165deg, #ffffff 0%, #fdf8ee 100%); border: 1px solid var(--sq-line); box-shadow: var(--sq-shadow); border-radius: 22px; padding: 22px 18px 20px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.sq-baz-hero h2 { margin: 0; font-size: 23px; color: var(--sq-green); }
+.sq-baz-hero p { margin: 0; font-size: 14px; line-height: 1.9; color: var(--sq-ink-2); }
+.sq-baz-hero .sq-baz-free { color: #9a7a3a; font-weight: 700; }
+.sq-baz-hero .sq-cta { margin-top: 4px; }
 .sq-baz-empty { text-align: center; padding: 24px 16px; background: var(--sq-card); border: 1px dashed var(--sq-line); border-radius: 18px; }
 .sq-baz-empty h3 { margin: 8px 0 4px; font-size: 16px; }
 .sq-baz-empty p { margin: 0; font-size: 14px; line-height: 1.9; color: var(--sq-ink-2); }
@@ -1186,7 +1193,9 @@
 
 /* Numbers page (what a shop owner sees) */
 .sq-big {
-    background: linear-gradient(160deg, #12503a 0%, #0c3b2b 100%);
+    background: linear-gradient(160deg, #0f5c54 0%, #0a443e 100%);
+    border: 1px solid rgba(185, 138, 60, 0.45);
+    box-shadow: 0 14px 30px rgba(15, 92, 84, 0.22);
     border-radius: 22px;
     padding: 22px 18px 20px;
     text-align: center;
@@ -1207,7 +1216,7 @@
 }
 .sq-big-s {
     font-size: 11.5px;
-    color: #9ecdb9;
+    color: #b8d9d2;
 }
 .sq-three {
     display: grid;
@@ -1260,4 +1269,395 @@
     font-size: 9.5px;
     line-height: 1;
     color: var(--sq-ink-2);
+}
+
+/* ==========================================================================
+   v15 look: warm cream base, deep teal jewel tone, one restrained gold accent.
+   Soft depth instead of flat white; the WhatsApp button stays the only bright action.
+   ========================================================================== */
+
+.sq-app {
+    background: var(--sq-bg);
+    color: var(--sq-ink);
+    padding: 14px 14px 18px;
+    gap: 16px;
+}
+
+/* Header: a refined deep-teal block with a thin gold rule under it. */
+.sq-hero {
+    background: linear-gradient(168deg, #0f5c54 0%, #0a3b37 100%);
+    border-radius: 22px;
+    box-shadow: 0 14px 30px rgba(10, 59, 55, 0.18);
+    padding: 24px 18px 22px;
+    position: relative;
+    overflow: hidden;
+}
+.sq-hero::after {
+    content: "";
+    position: absolute;
+    inset-inline: 26%;
+    bottom: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(185, 138, 60, 0), rgba(216, 178, 106, 0.85), rgba(185, 138, 60, 0));
+}
+.sq-brand {
+    font-size: 28px;
+    letter-spacing: 0.2px;
+}
+.sq-hero-sub {
+    color: #d7e6e1;
+    font-size: 13.5px;
+    line-height: 1.75;
+}
+.sq-hero-title {
+    font-size: 23px;
+    line-height: 1.35;
+    letter-spacing: 0;
+}
+.sq-back {
+    color: #cfe2dc;
+    font-size: 12.5px;
+}
+.sq-rating {
+    color: #e6d3a8;
+}
+
+/* Cards: white on cream, hairline border, soft lift. */
+.sq-card,
+.sq-panel,
+.sq-empty,
+.sq-post-card,
+.sq-prod,
+.sq-shelf-in,
+.sq-mod-row,
+.sq-tuk,
+.sq-soon,
+.sq-promo {
+    background: var(--sq-card);
+    border: 1px solid var(--sq-line);
+    box-shadow: var(--sq-shadow);
+}
+.sq-card {
+    border-radius: 18px;
+    padding: 14px 13px;
+}
+.sq-panel {
+    border-radius: 18px;
+    padding: 6px 16px;
+}
+.sq-name {
+    font-size: 16.5px;
+    line-height: 1.45;
+    color: var(--sq-ink);
+}
+.sq-meta {
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+.sq-avatar {
+    background: var(--sq-mint);
+    color: var(--sq-green);
+    border-radius: 15px;
+}
+.sq-avatar-big {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.sq-badge {
+    background: var(--sq-card-2);
+    border-color: transparent;
+}
+.sq-badge-mint {
+    background: var(--sq-mint);
+    color: var(--sq-green);
+}
+
+/* Buttons */
+.sq-btn-wa {
+    background: var(--sq-wa);
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(31, 168, 85, 0.25);
+}
+.sq-btn-call {
+    background: #ffffff;
+    color: var(--sq-green) !important;
+    border: 1px solid var(--sq-line);
+}
+.sq-cta {
+    background: var(--sq-wa);
+    border-radius: 16px;
+    min-height: 54px;
+    font-size: 16.5px;
+    box-shadow: 0 10px 22px rgba(31, 168, 85, 0.26);
+}
+.sq-cta-ghost {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    color: var(--sq-green) !important;
+    box-shadow: none;
+}
+.sq-more {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    color: var(--sq-green);
+    box-shadow: var(--sq-shadow);
+}
+
+/* Search, chips, tabs */
+.sq-search {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    border-radius: 16px;
+    box-shadow: var(--sq-shadow);
+}
+.sq-search input {
+    color: var(--sq-ink);
+}
+.sq-cat {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    border-radius: 15px;
+    box-shadow: 0 1px 4px rgba(23, 43, 38, 0.04);
+}
+.sq-cat.is-on {
+    background: var(--sq-green);
+    border-color: var(--sq-green);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(15, 92, 84, 0.22);
+}
+.sq-cat.is-on .sq-cat-name,
+.sq-cat.is-on .sq-cat-count {
+    color: #ffffff;
+}
+.sq-chip {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    color: var(--sq-ink-2);
+}
+.sq-chip.is-on {
+    background: var(--sq-green);
+    border-color: var(--sq-green);
+    color: #ffffff;
+}
+.sq-tabs {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    border-radius: 18px;
+    box-shadow: 0 -2px 14px rgba(23, 43, 38, 0.06);
+}
+.sq-tab {
+    color: var(--sq-ink-2);
+}
+.sq-tab[aria-current="page"] {
+    background: var(--sq-mint);
+    color: var(--sq-green);
+    font-weight: 700;
+}
+.sq-admin-tabs .sq-tab[aria-current="page"] {
+    background: var(--sq-green);
+    color: #ffffff;
+}
+
+/* Section headings get a small gold tick. */
+.sq-block-head h2 {
+    font-size: 16.5px;
+    position: relative;
+    padding-inline-start: 12px;
+}
+.sq-block-head h2::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 15px;
+    border-radius: 3px;
+    background: var(--sq-gold);
+}
+.sq-block-head span {
+    color: var(--sq-ink-2);
+}
+
+/* Install bar, notes, small print */
+.sq-install {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    color: var(--sq-green);
+    box-shadow: var(--sq-shadow);
+}
+.sq-note {
+    background: #fff7e8;
+    border: 1px solid #f1e1c3;
+    color: #7a5410;
+    box-shadow: none;
+}
+.sq-note-strong {
+    background: #fff7e8;
+    border-color: #ecd9b4;
+    color: #6f4a0c;
+}
+.sq-fine {
+    color: #8a968f;
+}
+.sq-closing {
+    color: #97a29b;
+}
+.sq-info-label {
+    color: var(--sq-ink-2);
+}
+.sq-info-value {
+    color: var(--sq-ink);
+}
+
+/* Forms and admin */
+.sq-form input,
+.sq-form select,
+.sq-form textarea {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    color: var(--sq-ink);
+}
+.sq-mini {
+    background: var(--sq-card-2);
+    color: var(--sq-green);
+    border: 1px solid transparent;
+}
+.sq-mini-bad {
+    background: #fdeeea;
+    color: #b3391c;
+}
+.sq-reset {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    color: var(--sq-green);
+}
+.sq-bad {
+    color: #b3391c;
+}
+
+/* Numbers page */
+.sq-big {
+    background: linear-gradient(168deg, #0f5c54 0%, #0a3b37 100%);
+    box-shadow: 0 14px 30px rgba(10, 59, 55, 0.18);
+}
+.sq-mini-card {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    box-shadow: var(--sq-shadow);
+}
+.sq-mini-n {
+    color: var(--sq-green);
+}
+.sq-bar {
+    background: linear-gradient(180deg, #0f5c54, #14776c);
+}
+
+/* Sticky order bar on a shop page: reachable with a thumb, out of the way until the real button leaves. */
+.sq-orderbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(250, 247, 241, 0.94);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--sq-line);
+    box-shadow: 0 -8px 24px rgba(23, 43, 38, 0.08);
+}
+.sq-orderbar .sq-cta {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 52px;
+    border-radius: 15px;
+    white-space: nowrap;
+    font-size: 15px;
+}
+.sq-orderbar-call {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 88px;
+    padding-inline: 14px;
+    white-space: nowrap;
+    font-size: 14px;
+}
+.sq-app:has(.sq-orderbar) {
+    padding-bottom: 96px;
+}
+
+/* Category chips scroll sideways on a phone, like the apps people already use. */
+.sq-cats {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 4px;
+    margin-inline: -2px;
+    scrollbar-width: none;
+}
+.sq-cats::-webkit-scrollbar {
+    display: none;
+}
+.sq-cat {
+    flex: 0 0 auto;
+    min-width: 104px;
+    padding: 10px 12px;
+    scroll-snap-align: start;
+}
+.sq-cat-name {
+    font-size: 12.5px;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+/* Search stays put while the list scrolls under it. */
+.sq-search {
+    position: sticky;
+    top: 8px;
+    z-index: 25;
+}
+
+/* Shop header: a boutique listing card instead of a second dark block. */
+.sq-hero-shop {
+    background: #ffffff;
+    color: var(--sq-ink);
+    border: 1px solid var(--sq-line);
+    box-shadow: var(--sq-shadow);
+    padding: 22px 18px 20px;
+}
+.sq-hero-shop::after {
+    display: none;
+}
+.sq-hero-shop .sq-hero-title {
+    color: var(--sq-green);
+    font-size: 25px;
+    line-height: 1.32;
+    margin-top: 12px;
+}
+.sq-hero-shop .sq-hero-sub {
+    color: var(--sq-ink-2);
+    font-size: 13px;
+}
+.sq-hero-shop .sq-back {
+    color: var(--sq-green);
+    border: 1px solid var(--sq-line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    background: #ffffff;
+}
+.sq-hero-shop .sq-avatar-big {
+    background: var(--sq-mint);
+    color: var(--sq-green);
+    border: 0;
+}
+.sq-hero-shop .sq-rating {
+    color: #9a7a3a;
 }

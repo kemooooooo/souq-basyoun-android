@@ -313,7 +313,20 @@ function ShopPage({ id }: { id: string }) {
     const shops = useShops();
     const distOf = useDistance();
     const [shareMsg, setShareMsg] = React.useState('');
+    const ctaRef = React.useRef<HTMLAnchorElement | null>(null);
+    const [barOn, setBarOn] = React.useState(false);
     const shop = shops.find((item) => item.id === id);
+    const shopId = shop ? shop.id : '';
+
+    // The order bar at the bottom only comes up once the real button scrolls away.
+    React.useEffect(() => {
+        const el = ctaRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const observer = new IntersectionObserver((entries) => setBarOn(!entries[0].isIntersecting), { rootMargin: '0px 0px -96px 0px' });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [shopId]);
+
     if (!shop) {
         return (
             <div className="sq-empty">
@@ -353,7 +366,7 @@ function ShopPage({ id }: { id: string }) {
             <p className="sq-note">المحل هو اللي بيأكد الطلب والسعر والتوصيل على واتساب قبل ما يتبعت أي حاجة.</p>
 
             {shop.wa ? (
-                <a className="sq-cta" href={waLink(shop)} onClick={() => trackTap(shop.id)} target="_blank" rel="noopener noreferrer">
+                <a className="sq-cta" ref={ctaRef} href={waLink(shop)} onClick={() => trackTap(shop.id)} target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" aria-hidden="true" className="sq-cta-icon">
                         <path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" strokeWidth="1.8" />
                         <path d="M8.6 8.4c.3-.6.9-.6 1.2-.6.3 0 .5.1.7.5l.5 1.2c.1.3 0 .5-.2.7l-.4.4c-.1.2-.2.3 0 .6.4.6 1.2 1.4 2 1.8.3.1.4.1.6-.1l.4-.5c.2-.2.4-.2.6-.1l1.2.6c.3.2.4.3.4.6 0 .4-.4 1.3-1 1.6-.5.3-1.2.4-2 .2-1-.3-2.2-1-3.2-2-1-1-1.7-2.1-2-3.1-.2-.8-.1-1.5.2-1.9Z" fill="currentColor" />
@@ -408,6 +421,15 @@ function ShopPage({ id }: { id: string }) {
                 {shop.phone ? 'الرقم والمواعيد من صفحة المحل على خرائط جوجل. ' : 'المحل ملوش رقم على خرائط جوجل. '}
                 اتشيكت {CHECKED}. السعر والتوصيل بيتفقوا مع المحل نفسه.
             </p>
+
+            {shop.wa && barOn ? (
+                <div className="sq-orderbar">
+                    <a className="sq-cta" href={waLink(shop)} onClick={() => trackTap(shop.id)} target="_blank" rel="noopener noreferrer">
+                        اطلب على واتساب
+                    </a>
+                    {shop.tel ? <a className="sq-cta sq-cta-ghost sq-orderbar-call" href={`tel:+${shop.tel}`}>اتصل</a> : null}
+                </div>
+            ) : null}
         </div>
     );
 }
@@ -788,7 +810,7 @@ function ContactLink() {
 export function App() {
     const [content, setContent] = useState<Content>(bakedContent);
     const currentPath = usePath();
-    const isVendor = currentPath.startsWith('/v/') || currentPath.startsWith('/stats/');
+    const isVendor = currentPath.startsWith('/v/') || currentPath.startsWith('/stats/') || currentPath.startsWith('/shop/');
     React.useEffect(() => {
         fetchLiveContent().then((live) => live && setContent(live));
     }, []);

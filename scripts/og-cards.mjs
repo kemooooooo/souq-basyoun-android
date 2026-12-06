@@ -26,22 +26,23 @@ const card = ({ title, meta, tag = 'اطلب على واتساب', size = 80 }) 
   body {
     font-family: "Noto Sans Arabic", "Noto Kufi Arabic", "DejaVu Sans", sans-serif;
     background:
-      radial-gradient(620px 620px at 88% -12%, rgba(18, 160, 109, 0.38), rgba(18, 160, 109, 0) 70%),
-      linear-gradient(160deg, #12503a 0%, #0c3b2b 45%, #0b100e 100%);
-    color: #e9f2ed;
+      radial-gradient(620px 620px at 88% -12%, rgba(185, 138, 60, 0.30), rgba(185, 138, 60, 0) 70%),
+      radial-gradient(700px 700px at 8% 112%, rgba(18, 160, 109, 0.22), rgba(18, 160, 109, 0) 72%),
+      linear-gradient(160deg, #0f5c54 0%, #0a443e 52%, #08362f 100%);
+    color: #f8f3e8;
     padding: 58px 64px 52px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
   .top, .foot { display: flex; align-items: center; justify-content: space-between; position: relative; }
-  .brand { font-size: 38px; font-weight: 700; color: #8ae9c5; }
-  .pill { background: #22b45c; color: #04220f; font-size: 27px; font-weight: 700; padding: 14px 30px; border-radius: 999px; }
+  .brand { font-size: 38px; font-weight: 700; color: #f0dfb4; }
+  .pill { background: #1fa855; color: #ffffff; font-size: 27px; font-weight: 700; padding: 14px 30px; border-radius: 999px; }
   .mid { position: relative; }
   .title { font-size: ${size}px; font-weight: 700; line-height: 1.22; margin: 0; }
-  .meta { font-size: 34px; color: #a9c4b8; margin-top: 18px; }
-  .foot { font-size: 25px; color: #8fa79c; }
-  .dot { color: #4d6b5f; }
+  .meta { font-size: 34px; color: #cfe0da; margin-top: 18px; }
+  .foot { font-size: 25px; color: #a9c6bf; }
+  .dot { color: #7d9a92; }
 </style></head>
 <body>
   <div class="top"><span class="brand">سوق بسيون</span><span class="pill">${esc(tag)}</span></div>
