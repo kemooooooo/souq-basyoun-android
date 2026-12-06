@@ -7,6 +7,8 @@ import { ContentCtx, bakedContent, fetchLiveContent, submitShop, mergedShops, us
 import { GeoPrompt, GeoProvider, coordsOf, directionsUrl, distanceKm, fmtDistance, useGeo, type Pos } from './geo';
 import { Admin } from './admin';
 import { Bazaar, BazaarJoin, Shelf, ShopProducts, VendorPage } from './vendor';
+import { prettyShopUrl, prettyStatsUrl, shareLink, trackTap } from './track';
+import { fetchStats, type Stats } from './stats';
 
 type InstallPrompt = { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -135,7 +137,7 @@ function ShopCard({ shop }: { shop: Shop }) {
             </div>
             <div className="sq-actions">
                 {shop.wa ? (
-                    <a className="sq-btn sq-btn-wa" href={waLink(shop)} target="_blank" rel="noopener noreferrer">واتساب</a>
+                    <a className="sq-btn sq-btn-wa" href={waLink(shop)} onClick={() => trackTap(shop.id)} target="_blank" rel="noopener noreferrer">واتساب</a>
                 ) : null}
                 {shop.tel ? (
                     <a className="sq-btn sq-btn-call" href={`tel:+${shop.tel}`}>اتصل</a>
@@ -310,6 +312,7 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
 function ShopPage({ id }: { id: string }) {
     const shops = useShops();
     const distOf = useDistance();
+    const [shareMsg, setShareMsg] = React.useState('');
     const shop = shops.find((item) => item.id === id);
     if (!shop) {
         return (
@@ -323,6 +326,10 @@ function ShopPage({ id }: { id: string }) {
     const line = hoursLine(shop);
     const km = distOf(shop);
     const spot = shopPos(shop);
+    const share = async () => {
+        const result = await shareLink({ title: shop.name, text: `${shop.name} — ${cat?.label ?? ''} في بسيون`, url: prettyShopUrl(shop.id) });
+        setShareMsg(result === 'copied' ? 'اتنسخ اللينك، ابعته لأي حد ✓' : result === 'failed' ? 'خد اللينك من فوق وابعته' : '');
+    };
     return (
         <div>
             <div className="sq-hero sq-hero-shop">
@@ -346,7 +353,7 @@ function ShopPage({ id }: { id: string }) {
             <p className="sq-note">المحل هو اللي بيأكد الطلب والسعر والتوصيل على واتساب قبل ما يتبعت أي حاجة.</p>
 
             {shop.wa ? (
-                <a className="sq-cta" href={waLink(shop)} target="_blank" rel="noopener noreferrer">
+                <a className="sq-cta" href={waLink(shop)} onClick={() => trackTap(shop.id)} target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" aria-hidden="true" className="sq-cta-icon">
                         <path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" strokeWidth="1.8" />
                         <path d="M8.6 8.4c.3-.6.9-.6 1.2-.6.3 0 .5.1.7.5l.5 1.2c.1.3 0 .5-.2.7l-.4.4c-.1.2-.2.3 0 .6.4.6 1.2 1.4 2 1.8.3.1.4.1.6-.1l.4-.5c.2-.2.4-.2.6-.1l1.2.6c.3.2.4.3.4.6 0 .4-.4 1.3-1 1.6-.5.3-1.2.4-2 .2-1-.3-2.2-1-3.2-2-1-1-1.7-2.1-2-3.1-.2-.8-.1-1.5.2-1.9Z" fill="currentColor" />
@@ -388,6 +395,9 @@ function ShopPage({ id }: { id: string }) {
                     <li>الطلب يوصلك لحد الباب.</li>
                 </ol>
             </div>
+
+            <button type="button" className="sq-cta sq-cta-ghost" onClick={share}>شارك المحل مع أصحابك</button>
+            {shareMsg ? <p className="sq-fine" style={{ textAlign: 'center' }}>{shareMsg}</p> : null}
 
             {shop.map ? (
                 <p className="sq-map-link">
@@ -654,6 +664,93 @@ function PostPage({ slug }: { slug: string }) {
     );
 }
 
+function StatsPage({ id }: { id: string }) {
+    const [data, setData] = React.useState<Stats | null>(null);
+    const [failed, setFailed] = React.useState(false);
+    const [shareMsg, setShareMsg] = React.useState('');
+    const shops = useShops();
+
+    React.useEffect(() => {
+        let alive = true;
+        fetchStats(id).then((next) => {
+            if (!alive) return;
+            if (next) setData(next);
+            else setFailed(true);
+        });
+        return () => { alive = false; };
+    }, [id]);
+
+    const shop = shops.find((item) => item.id === id);
+    const name = (data && data.name) || (shop ? shop.name : '');
+    const share = async () => {
+        const result = await shareLink({ title: `أرقام ${name} — سوق بسيون`, url: prettyStatsUrl(id) });
+        setShareMsg(result === 'copied' ? 'اتنسخ اللينك ✓' : result === 'failed' ? 'خد اللينك من فوق' : '');
+    };
+
+    if (failed) {
+        return (
+            <div className="sq-empty">
+                <p>مقدرناش نجيب الأرقام. جرّب تحديث الصفحة.</p>
+                <Link className="sq-more" to="/shops">ارجع للدليل</Link>
+            </div>
+        );
+    }
+
+    const max = Math.max(1, ...(data ? data.days.map((point) => point.n) : [0]));
+
+    return (
+        <div className="sq-stack">
+            <div className="sq-hero sq-hero-shop">
+                <Link to="/shops" className="sq-back">رجوع</Link>
+                <h2 className="sq-hero-title">أرقام {name}</h2>
+                <p className="sq-hero-sub">كل دوسة على «اطلب على واتساب» من صفحة المحل بتتحسب هنا</p>
+            </div>
+
+            <div className="sq-big">
+                <span className="sq-big-n">{data ? ar(data.total) : '...'}</span>
+                <span className="sq-big-l">دوسة على زرار واتساب</span>
+                {data && data.since ? <span className="sq-big-s">من أول {fmtDate(data.since)}</span> : null}
+            </div>
+
+            <div className="sq-three">
+                <div className="sq-mini-card"><span className="sq-mini-n">{data ? ar(data.today) : '...'}</span><span className="sq-mini-l">النهارده</span></div>
+                <div className="sq-mini-card"><span className="sq-mini-n">{data ? ar(data.week) : '...'}</span><span className="sq-mini-l">آخر 7 أيام</span></div>
+                <div className="sq-mini-card"><span className="sq-mini-n">{data ? ar(data.month) : '...'}</span><span className="sq-mini-l">الشهر ده</span></div>
+            </div>
+
+            <section className="sq-block">
+                <div className="sq-block-head">
+                    <h2>آخر 14 يوم</h2>
+                    <span>دوسة في اليوم</span>
+                </div>
+                <div className="sq-chart" role="img" aria-label="دوسات آخر 14 يوم">
+                    {data
+                        ? data.days.map((point) => (
+                            <div className="sq-bar-wrap" key={point.d} title={`${point.d}: ${point.n}`}>
+                                <span className="sq-bar-n">{point.n ? ar(point.n) : ''}</span>
+                                <span className="sq-bar" style={{ height: `${Math.max(3, Math.round((point.n / max) * 100))}%` }} />
+                            </div>
+                        ))
+                        : null}
+                </div>
+            </section>
+
+            {data && data.total === 0 ? (
+                <p className="sq-note sq-note-strong">لسه مفيش دوسات على صفحة المحل. أول ما حد يطلب من هنا، الرقم هيبان في الصفحة دي على طول.</p>
+            ) : null}
+
+            <div className="sq-panel sq-text">
+                <p>الرقم بيمشي لوحده: كل مرة حد يفتح صفحة المحل ويضغط الزرار الأخضر «اطلب على واتساب»، بيتسجل هنا.</p>
+                <p>الطلب نفسه بيتم على واتساب المحل. الدليل مش بياخد من الطلب حاجة، ومش بيعرف مين طلب ولا طلب إيه.</p>
+            </div>
+
+            <Link to={`/shop/${id}`} className="sq-cta sq-cta-ghost">شوف صفحة المحل</Link>
+            <button type="button" className="sq-cta" onClick={share}>ابعت الصفحة دي لصاحب المحل</button>
+            {shareMsg ? <p className="sq-fine" style={{ textAlign: 'center' }}>{shareMsg}</p> : null}
+        </div>
+    );
+}
+
 function Pages() {
     const path = usePath();
     const shops = useShops();
@@ -668,6 +765,7 @@ function Pages() {
     if (path.startsWith('/bazaar/')) return <Shelf id={decodeURIComponent(path.slice(8))} />;
     if (path.startsWith('/v/')) return <VendorPage token={path.slice(3)} />;
     if (path === '/admin') return <Admin />;
+    if (path.startsWith('/stats/')) return <StatsPage id={decodeURIComponent(path.slice(7))} />;
     if (path.startsWith('/blog/')) return <PostPage slug={decodeURIComponent(path.slice(6))} />;
     if (path.startsWith('/shop/')) {
         const id = decodeURIComponent(path.slice(6));
@@ -689,7 +787,8 @@ function ContactLink() {
 
 export function App() {
     const [content, setContent] = useState<Content>(bakedContent);
-    const isVendor = usePath().startsWith('/v/');
+    const currentPath = usePath();
+    const isVendor = currentPath.startsWith('/v/') || currentPath.startsWith('/stats/');
     React.useEffect(() => {
         fetchLiveContent().then((live) => live && setContent(live));
     }, []);

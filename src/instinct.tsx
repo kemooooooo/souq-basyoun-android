@@ -5,7 +5,18 @@ type RouterValue = { path: string; navigate: (to: string) => void };
 
 const RouterCtx = React.createContext<RouterValue>({ path: '/', navigate: () => {} });
 
+// A page served by the Functions (a shop, the numbers page) hands the app its route, so it opens
+// straight on that screen without a redirect. It is read once.
+const takeInitialPath = (): string => {
+    const holder = window as unknown as { __SQ_PATH__?: string };
+    const value = typeof holder.__SQ_PATH__ === 'string' ? holder.__SQ_PATH__ : '';
+    if (value) delete holder.__SQ_PATH__;
+    return value;
+};
+
 const readPath = () => {
+    const start = takeInitialPath();
+    if (start) return start.startsWith('/') ? start : '/' + start;
     const raw = window.location.hash.replace(/^#/, '');
     if (!raw) return '/';
     return raw.startsWith('/') ? raw : '/' + raw;
@@ -24,12 +35,20 @@ export function FileRouter({ children }: { children: React.ReactNode }) {
     }, []);
 
     const navigate = React.useCallback((to: string) => {
-        if (readPath() === to) {
+        if (path === to) {
+            window.scrollTo(0, 0);
+            return;
+        }
+        // Coming from a real page address (/shop/...) the first move inside the app goes to the hash,
+        // so the address bar does not end up with two paths in it.
+        if (!window.location.hash && window.location.pathname !== '/') {
+            window.history.replaceState(null, '', '/#' + to);
+            setPath(to);
             window.scrollTo(0, 0);
             return;
         }
         window.location.hash = to;
-    }, []);
+    }, [path]);
 
     return <RouterCtx.Provider value={{ path, navigate }}>{children}</RouterCtx.Provider>;
 }

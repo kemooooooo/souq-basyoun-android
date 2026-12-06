@@ -1183,3 +1183,81 @@
     .sq-baz-hero, .sq-baz-empty, .sq-baz-done > *, .sq-shelf > *, .sq-shelf-in, .sq-prod, .sq-baz-empty svg { animation: none !important; }
 }
 .sq-bad { color: #f1948a; font-size: 13px; margin: 0; }
+
+/* Numbers page (what a shop owner sees) */
+.sq-big {
+    background: linear-gradient(160deg, #12503a 0%, #0c3b2b 100%);
+    border-radius: 22px;
+    padding: 22px 18px 20px;
+    text-align: center;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.sq-big-n {
+    font-size: 54px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: #fff;
+}
+.sq-big-l {
+    font-size: 13.5px;
+    color: #d8ece4;
+}
+.sq-big-s {
+    font-size: 11.5px;
+    color: #9ecdb9;
+}
+.sq-three {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.sq-mini-card {
+    background: var(--sq-card);
+    border: 1px solid var(--sq-line);
+    border-radius: 16px;
+    padding: 12px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.sq-mini-n {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--sq-green-deep);
+}
+.sq-mini-l {
+    font-size: 11.5px;
+    color: var(--sq-ink-2);
+}
+.sq-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 128px;
+    padding: 6px 2px 0;
+}
+.sq-bar-wrap {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 3px;
+}
+.sq-bar {
+    display: block;
+    width: 100%;
+    background: var(--sq-green);
+    border-radius: 4px 4px 2px 2px;
+    min-height: 3px;
+}
+.sq-bar-n {
+    font-size: 9.5px;
+    line-height: 1;
+    color: var(--sq-ink-2);
+}

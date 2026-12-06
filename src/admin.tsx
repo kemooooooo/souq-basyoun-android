@@ -3,6 +3,7 @@ import { Link } from '@instinct/files';
 import { ProductsEditor, ShareRow, adminApi, adminUpload, editLink, shelfLink, errText, type Product, type Vendor } from './vendor';
 import { categories, type Shop } from './shops';
 import { driverTypes, driverTypeLabel, hoursLabel, type DriverType } from './drivers';
+import { loadTaps, type TapRow } from './stats';
 import {
     adminSession, verifyAdmin, loadForEdit, saveContent, addShopApi, deleteShopApi, loadLog, emptyContent, mergedShops, toIntl, toLocal,
     type Content, type Post,
@@ -19,7 +20,7 @@ const fmtStamp = (iso: string) => {
 };
 const today = () => new Date().toISOString().slice(0, 10);
 
-type Tab = 'posts' | 'drivers' | 'shops' | 'bazaar' | 'notice' | 'about' | 'log';
+type Tab = 'posts' | 'drivers' | 'shops' | 'taps' | 'bazaar' | 'notice' | 'about' | 'log';
 
 export function Admin() {
     const [pass, setPass] = React.useState(adminSession.get());
@@ -116,7 +117,7 @@ function Panel({ pass, onLogout }: { pass: string; onLogout: () => void }) {
                 <p className="sq-hero-sub">كل اللي بيظهر في التطبيق من هنا</p>
             </div>
             <nav className="sq-tabs sq-admin-tabs" aria-label="الإدارة">
-                {([['posts', 'المدونة'], ['drivers', 'السواقين'], ['shops', 'المحلات'], ['bazaar', 'البازار'], ['notice', 'الإعلان'], ['about', 'عني'], ['log', 'السجل']] as [Tab, string][]).map(([k, label]) => (
+                {([['posts', 'المدونة'], ['drivers', 'السواقين'], ['shops', 'المحلات'], ['taps', 'الأرقام'], ['bazaar', 'البازار'], ['notice', 'الإعلان'], ['about', 'عني'], ['log', 'السجل']] as [Tab, string][]).map(([k, label]) => (
                     <button key={k} type="button" className="sq-tab" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>
                 ))}
             </nav>
@@ -125,6 +126,7 @@ function Panel({ pass, onLogout }: { pass: string; onLogout: () => void }) {
             {!loading && tab === 'posts' ? <Posts content={content} commit={commit} /> : null}
             {!loading && tab === 'drivers' ? <Drivers content={content} commit={commit} /> : null}
             {!loading && tab === 'shops' ? <Shops content={content} commit={commit} pass={pass} shopOp={shopOp} /> : null}
+            {tab === 'taps' ? <Taps pass={pass} /> : null}
             {!loading && tab === 'bazaar' ? <AdminBazaar pass={pass} onChange={() => setLogTick((n) => n + 1)} /> : null}
             {!loading && tab === 'notice' ? <Notice content={content} commit={commit} /> : null}
             {!loading && tab === 'about' ? <><AboutEdit content={content} commit={commit} /><ContactEdit content={content} commit={commit} /></> : null}
@@ -290,6 +292,42 @@ function Shops({ content, commit, pass, shopOp }: { content: Content; commit: Co
                         <button type="button" className="sq-mini" onClick={() => setOpen(s)}>المنتجات والرابط</button>
                         <button type="button" className="sq-mini" onClick={() => setPhoneFor(s)}>{s.phone ? 'غيّر الرقم' : 'ضيف رقم'}</button>
                         <button type="button" className="sq-mini sq-mini-bad" onClick={() => hide(s)}>إخفاء</button>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function Taps({ pass }: { pass: string }) {
+    const [data, setData] = React.useState<{ rows: TapRow[]; total: number; shops: number } | null>(null);
+    const [error, setError] = React.useState('');
+    React.useEffect(() => {
+        loadTaps(pass).then(setData).catch((e) => setError((e as Error).message));
+    }, [pass]);
+
+    if (error) return <p className="sq-empty">مقدرناش نجيب الأرقام: {error}</p>;
+    if (!data) return <p className="sq-empty">بنحسب الأرقام...</p>;
+
+    const withTaps = data.rows.filter((row) => row.total > 0);
+    const monthTotal = data.rows.reduce((sum, row) => sum + row.month, 0);
+    return (
+        <div className="sq-stack">
+            <div className="sq-panel">
+                <div className="sq-info-row"><span className="sq-info-label">دوسات الشهر ده</span><span className="sq-info-value">{monthTotal}</span></div>
+                <div className="sq-info-row"><span className="sq-info-label">كل الدوسات</span><span className="sq-info-value">{data.total}</span></div>
+                <div className="sq-info-row"><span className="sq-info-label">محلات جالها دوسات</span><span className="sq-info-value">{withTaps.length} من {data.shops}</span></div>
+            </div>
+            <p className="sq-fine">الرقم ده عدد المرات اللي حد ضغط «اطلب على واتساب» من صفحة المحل. اضغط «صفحة الأرقام» وهتلاقي صفحة تبعتها لصاحب المحل يبان فيها رقمو لوحده.</p>
+            {withTaps.length === 0 ? <p className="sq-empty">لسه مفيش ولا دوسة. أول ما الناس تبدأ تطلب من الدليل، هتظهر هنا.</p> : null}
+            {withTaps.map((row) => (
+                <div key={row.id} className="sq-mod-row">
+                    <div className="sq-mod-main">
+                        <span className="sq-mod-name">{row.name || row.id}</span>
+                        <p className="sq-mod-sub">الشهر ده {row.month} · الكل {row.total}{row.last ? ` · آخر دوسة ${row.last}` : ''}</p>
+                    </div>
+                    <div className="sq-mod-side">
+                        <a className="sq-mini" href={`/stats/${encodeURIComponent(row.id)}`} target="_blank" rel="noopener noreferrer">صفحة الأرقام</a>
                     </div>
                 </div>
             ))}

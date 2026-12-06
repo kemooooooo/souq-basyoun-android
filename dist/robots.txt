@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /stats/
+Disallow: /api/
+Disallow: /#/admin
+
+Sitemap: https://souq-basyoun.pages.dev/sitemap.xml
