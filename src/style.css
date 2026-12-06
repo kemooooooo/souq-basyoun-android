@@ -1661,3 +1661,36 @@
 .sq-hero-shop .sq-rating {
     color: #9a7a3a;
 }
+
+
+/* Readability pass: nothing muted enough to disappear on cream. */
+.sq-baz-empty {
+    background: #ffffff;
+    border: 1px solid var(--sq-line);
+    box-shadow: var(--sq-shadow);
+}
+.sq-baz-empty svg { color: var(--sq-green); opacity: 1; }
+.sq-baz-empty h3 { color: var(--sq-ink); font-size: 17px; }
+.sq-baz-empty p { color: #4f5f58; font-size: 14.5px; }
+.sq-fine, .sq-meta, .sq-mini-l, .sq-time, .sq-block-head span, .sq-cat-count, .sq-info-label {
+    color: #56655e;
+}
+.sq-fine { font-size: 12.5px; line-height: 1.85; }
+.sq-hero-sub, .sq-hero-shop .sq-hero-sub { color: #56655e; }
+.sq-note { color: #7a5620; }
+.sq-big-s { color: #cfe6e0; }
+.sq-app > .closing, .sq-app .closing { color: #56655e; }
+
+/* The teal header keeps light text; only light cards get the darker muted ink. */
+.sq-hero-home .sq-hero-sub {
+    color: #dfe9e3;
+}
+
+/* The empty shelf shows at full strength straight away: no fade-in left half-drawn on a slow phone. */
+.sq-baz-empty,
+.sq-baz-empty svg,
+.sq-baz-hero,
+.sq-baz-done > * {
+    animation: none !important;
+    opacity: 1 !important;
+}
