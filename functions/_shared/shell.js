@@ -46,7 +46,8 @@ export async function serveShell(env, request, opts) {
         status: opts.status || 200,
         headers: {
             'content-type': 'text/html; charset=utf-8',
-            'cache-control': opts.noindex ? 'public, max-age=60' : 'public, max-age=600',
+            // Never cache a page's HTML: each address carries its own route and preview.
+            'cache-control': 'no-store, must-revalidate',
         },
     });
 }
