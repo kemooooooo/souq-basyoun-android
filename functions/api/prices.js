@@ -18,6 +18,8 @@ export async function onRequestPost({ env, request }) {
     const shop = cleanText(body.shop, 60);
     const item = cleanText(body.item, 40);
     const price = Number(body.price);
+    const discRaw = Number(body.discount);
+    const discount = [0, 5, 10, 15].includes(discRaw) ? discRaw : 0;
     if (shop.length < 2) return json({ error: 'shop' }, 400);
     if (item.length < 2) return json({ error: 'item' }, 400);
     if (!Number.isFinite(price) || price <= 0 || price > 100000) return json({ error: 'price' }, 400);
@@ -25,10 +27,10 @@ export async function onRequestPost({ env, request }) {
     const data = await readJson(env, 'prices-v2', {});
     const rows = Array.isArray(data[day]) ? data[day] : [];
     const kept = rows.filter((row) => !(row.shop === shop && row.item === item));
-    kept.unshift({ shop, item, price: Math.round(price * 100) / 100, at: new Date().toISOString() });
+    kept.unshift({ shop, item, price: Math.round(price * 100) / 100, discount, at: new Date().toISOString() });
     data[day] = kept.slice(0, 300);
     await env.CONTENT.put('prices-v2', JSON.stringify(data));
-    await addLog(env, 'price', `${shop}: ${item} = ${price}`);
+    await addLog(env, 'price', `${shop}: ${item} = ${price}${discount ? ` (خصم ${discount}%)` : ''}`);
     return json({ ok: true, day, count: data[day].length });
 }
 

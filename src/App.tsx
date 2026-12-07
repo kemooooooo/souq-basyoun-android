@@ -307,7 +307,7 @@ function Directory({ startCat }: { startCat?: string }) {
             <Link to="/prices" className="sq-tuk sq-tuk-prices">
                 <span className="sq-tuk-text">
                     <span className="sq-tuk-title">أسعار النهاردة</span>
-                    <span className="sq-tuk-sub">أسعار بيبعتها أصحاب المحلات بنفسهم</span>
+                    <span className="sq-tuk-sub">أسعار بيبعتها أصحاب المحلات بنفسهم، وفيه خصم لمستخدمين سوق بسيون</span>
                 </span>
                 <span className="sq-tuk-arrow" aria-hidden="true">‹</span>
             </Link>

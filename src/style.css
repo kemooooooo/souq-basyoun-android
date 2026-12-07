@@ -2292,3 +2292,119 @@ body {
 .sq-tuk-prices .sq-tuk-title {
     color: #0f5c54;
 }
+
+/* ===== v21: كوبون خصم لمستخدمين سوق بسيون ===== */
+.sq-disc-note {
+    background: linear-gradient(180deg, #ffffff 0%, #fffdf6 100%);
+    border: 1px solid rgba(31, 122, 90, 0.35);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: start;
+}
+.sq-disc-note b { color: var(--sq-green-deep); font-size: var(--fs-14); }
+.sq-disc-note span { color: var(--sq-ink-2); font-size: var(--fs-12); }
+
+.sq-disc {
+    margin-top: 10px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f2fbf5;
+    border: 1px dashed rgba(31, 122, 90, 0.55);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font: inherit;
+    cursor: pointer;
+    text-align: start;
+}
+.sq-disc-badge {
+    background: var(--sq-green);
+    color: #fff;
+    font-weight: 800;
+    font-size: var(--fs-13);
+    border-radius: 10px;
+    padding: 4px 9px;
+    white-space: nowrap;
+}
+.sq-disc-text { font-size: var(--fs-12); color: var(--sq-green-deep); font-weight: 700; }
+.sq-disc-go { margin-inline-start: auto; color: var(--sq-green); font-size: 20px; line-height: 1; }
+
+.sq-coupon-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(20, 32, 28, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.sq-coupon {
+    width: 100%;
+    max-width: 340px;
+    background: #fffdf7;
+    border: 2px dashed rgba(31, 122, 90, 0.55);
+    border-radius: 22px;
+    padding: 20px 18px 16px;
+    text-align: center;
+    box-shadow: 0 24px 50px -20px rgba(10, 30, 24, 0.6);
+}
+.sq-coupon-brand {
+    font-size: var(--fs-12);
+    letter-spacing: 1px;
+    color: var(--sq-ink-2);
+    font-weight: 700;
+    margin: 0;
+}
+.sq-coupon-shop {
+    font-size: var(--fs-17);
+    font-weight: 800;
+    color: var(--sq-ink);
+    margin: 8px 0 2px;
+}
+.sq-coupon-big {
+    font-size: 40px;
+    font-weight: 900;
+    color: var(--sq-green);
+    margin: 6px 0 2px;
+    line-height: 1.1;
+}
+.sq-coupon-line { margin: 2px 0 0; font-size: var(--fs-13); color: var(--sq-ink-2); }
+.sq-coupon-date { margin: 10px 0 0; font-size: var(--fs-12); color: var(--sq-ink-2); font-weight: 700; }
+.sq-coupon-note { margin: 10px 0 0; font-size: var(--fs-12); color: var(--sq-ink-2); line-height: 1.7; }
+.sq-coupon-close {
+    margin-top: 14px;
+    width: 100%;
+    font: inherit;
+    font-weight: 800;
+    color: var(--sq-green-deep);
+    background: #eef7f1;
+    border: 1px solid rgba(31, 122, 90, 0.35);
+    border-radius: 14px;
+    padding: 12px;
+    cursor: pointer;
+}
+
+.sq-field-chips { gap: 8px; }
+.sq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sq-chip {
+    font: inherit;
+    font-size: var(--fs-13);
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(206, 191, 168, 0.95);
+    background: #fff;
+    color: var(--sq-ink-2);
+    cursor: pointer;
+}
+.sq-chip-on {
+    background: var(--sq-green);
+    border-color: var(--sq-green);
+    color: #fff;
+}
+.sq-chip-hint { margin: 2px 0 0; font-size: var(--fs-12); color: var(--sq-ink-2); line-height: 1.7; }
