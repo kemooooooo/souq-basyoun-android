@@ -128,7 +128,7 @@ function ShopCard({ shop }: { shop: Shop }) {
     const km = useDistance()(shop);
     return (
         <article className="sq-card">
-            <div className="sq-card-body">
+            <div className="sq-card-top">
                 <span className="sq-avatar" aria-hidden="true">{initial(shop.name)}</span>
                 <div className="sq-card-text">
                     <Link to={`/shop/${shop.id}`} className="sq-name">{shop.name}</Link>
@@ -137,16 +137,50 @@ function ShopCard({ shop }: { shop: Shop }) {
             </div>
             <div className="sq-actions">
                 {shop.wa ? (
-                    <a className="sq-btn sq-btn-wa" href={waLink(shop)} onClick={() => trackTap(shop.id)} target="_blank" rel="noopener noreferrer">واتساب</a>
+                    <a className="sq-btn sq-btn-wa" href={waLink(shop)} onClick={() => trackTap(shop.id)} target="_blank" rel="noopener noreferrer">
+                        <WaIcon />
+                        اطلب على واتساب
+                    </a>
                 ) : null}
                 {shop.tel ? (
                     <a className="sq-btn sq-btn-call" href={`tel:+${shop.tel}`}>اتصل</a>
                 ) : null}
                 {!shop.wa && !shop.tel ? (
-                    <Link className="sq-btn sq-btn-call" to={`/shop/${shop.id}`}>التفاصيل</Link>
+                    <Link className="sq-btn sq-btn-call" to={`/shop/${shop.id}`}>شوف التفاصيل</Link>
                 ) : null}
             </div>
         </article>
+    );
+}
+
+
+
+const CAT_ICONS: Record<string, React.ReactNode> = {
+    grocery: (<><path d="M4 5h2l2.2 9.5h9.3L20 8H7" /><circle cx="10" cy="19" r="1.3" /><circle cx="17" cy="19" r="1.3" /></>),
+    produce: (<><path d="M12 8.5c-3 0-5 2.2-5 5.1C7 16.6 9.2 19 12 19s5-2.4 5-5.4c0-2.9-2-5.1-5-5.1Z" /><path d="M12 8.5c0-2 1.1-3.5 3-4.2" /></>),
+    pharmacy: (<><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6Z" /></>),
+    mobile: (<><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></>),
+    hardware: (<><path d="M14.6 4.2a4.4 4.4 0 0 0 4.2 5.5l-8.6 8.6a2.2 2.2 0 1 1-3.1-3.1l8.6-8.6a4.4 4.4 0 0 0-1.1-2.4Z" /></>),
+    clothes: (<><path d="M9 4 4.6 6.6 6.1 11l1.9-1v10h8V10l1.9 1 1.5-4.4L15 4l-3 2Z" /></>),
+    restaurant: (<><path d="M8 3v6a2 2 0 0 0 4 0V3" /><path d="M10 11v10" /><path d="M16 3c1.6 2 1.6 5 1.6 7S17 13.5 16 13.5V21" /></>),
+    electric: (<><path d="M13 3 6 13h5l-1 8 7-10h-5l1-8Z" /></>),
+    garage: (<><path d="M5.5 16.5h13" /><path d="M6.8 16.5v-4.2L8.6 8h6.8l1.8 4.3v4.2" /><circle cx="8.8" cy="17" r="1.4" /><circle cx="15.2" cy="17" r="1.4" /></>),
+};
+
+function CatIcon({ cat }: { cat: string }) {
+    return (
+        <svg viewBox="0 0 24 24" className="sq-cat-icon" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            {CAT_ICONS[cat] ?? <circle cx="12" cy="12" r="8" />}
+        </svg>
+    );
+}
+
+function WaIcon() {
+    return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="sq-wa-icon">
+            <path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M8.6 8.4c.3-.6.9-.6 1.2-.6.3 0 .5.1.7.5l.5 1.2c.1.3 0 .5-.2.7l-.4.4c-.1.2-.2.3 0 .6.4.6 1.2 1.4 2 1.8.3.1.4.1.6-.1l.4-.5c.2-.2.4-.2.6-.1l1.2.6c.3.2.4.3.4.6 0 .4-.4 1.3-1 1.6-.5.3-1.2.4-2 .2-1-.3-2.2-1-3.2-2-1-1-1.7-2.1-2-3.1-.2-.8-.1-1.5.2-1.9Z" fill="currentColor" />
+        </svg>
     );
 }
 
@@ -181,6 +215,7 @@ function CategoryGrid({ cat, onPick, counts }: { cat: string; onPick: (next: str
                     className={cat === item.key ? 'sq-cat is-on' : 'sq-cat'}
                     onClick={() => onPick(cat === item.key ? 'all' : item.key)}
                 >
+                    <CatIcon cat={item.key} />
                     <span className="sq-cat-name">{item.short}</span>
                     <span className="sq-cat-count"><bdi>{ar(counts[item.key] ?? 0)}</bdi> محل</span>
                 </button>
@@ -208,11 +243,15 @@ function useDistance() {
 
 function Notice() {
     const { announcement } = useContent();
+    const [open, setOpen] = useState(false);
     if (!announcement.show || !announcement.text.trim()) return null;
     return (
         <aside className="sq-notice">
-            <span className="sq-soon-badge">{announcement.title || 'قريبًا'}</span>
-            <p>{announcement.text}</p>
+            <button type="button" className="sq-notice-head" onClick={() => setOpen(!open)} aria-expanded={open}>
+                <span className="sq-soon-badge">{announcement.title || 'قريبًا'}</span>
+                <span className="sq-notice-caret" aria-hidden="true">{open ? '▲' : '▼'}</span>
+            </button>
+            {open ? <p>{announcement.text}</p> : null}
         </aside>
     );
 }
@@ -250,25 +289,17 @@ function Directory({ startCat }: { startCat?: string }) {
 
     return (
         <div className="sq-stack">
-            <Notice />
-            <GeoPrompt />
             <SearchPill value={query} onChange={setQuery} />
 
             <section className="sq-block">
                 <div className="sq-block-head">
-                    <h2>الأقسام</h2>
-                    <span>{ar(categories.length)} أقسام · {ar(shops.length)} محل</span>
+                    <h2>اختار القسم</h2>
+                    <span>{ar(shops.length)} محل</span>
                 </div>
                 <CategoryGrid cat={cat} onPick={setCat} counts={counts} />
             </section>
 
-            <Link to="/tuk-tuk" className="sq-tuk">
-                <span className="sq-tuk-text">
-                    <span className="sq-tuk-title">توك توك وتوصيل</span>
-                    <span className="sq-tuk-sub">توك توك، عربية، نص نقل، جامبو، تروسيكل، سوزوكي فان — قسم لوحده، مش محلات</span>
-                </span>
-                <span className="sq-tuk-arrow" aria-hidden="true">‹</span>
-            </Link>
+            <GeoPrompt />
 
             <section className="sq-block">
                 <div className="sq-block-head">
@@ -296,6 +327,16 @@ function Directory({ startCat }: { startCat?: string }) {
                     </div>
                 )}
             </section>
+
+            <Link to="/tuk-tuk" className="sq-tuk">
+                <span className="sq-tuk-text">
+                    <span className="sq-tuk-title">توك توك وعربيات توصيل</span>
+                    <span className="sq-tuk-sub">سواقين بسيون — قسم لوحده</span>
+                </span>
+                <span className="sq-tuk-arrow" aria-hidden="true">‹</span>
+            </Link>
+
+            <Notice />
         </div>
     );
 }
@@ -356,18 +397,6 @@ function ShopPage({ id }: { id: string }) {
                 <Stars shop={shop} />
             </div>
 
-            <div className="sq-panel">
-                {km !== null ? <InfoRow label="المسافة منك" value={fmtDistance(km)} /> : null}
-                <InfoRow label="التوصيل" value={shop.delivery ? 'مكتوب على الخريطة إنه بيوصّل' : 'مش موضح على الخريطة'} />
-                <InfoRow
-                    label="الطلب"
-                    value={shop.wa ? 'واتساب أو تليفون' : shop.tel ? 'تليفون' : 'على المحل'}
-                />
-                <InfoRow label="المواعيد" value={line ?? (shop.hours ? 'مواعيد كل يوم تحت' : 'مش موضحة على الخريطة')} />
-            </div>
-
-            <p className="sq-note">المحل هو اللي بيأكد الطلب والسعر والتوصيل على واتساب قبل ما يتبعت أي حاجة.</p>
-
             {shop.wa ? (
                 <a className="sq-cta" ref={ctaRef} href={waLink(shop)} onClick={() => trackTap(shop.id)} target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" aria-hidden="true" className="sq-cta-icon">
@@ -384,11 +413,23 @@ function ShopPage({ id }: { id: string }) {
                 <a className="sq-cta" href={`tel:+${shop.tel}`}>اطلب بالتليفون</a>
             ) : null}
 
+            {shop.phone ? <p className="sq-phone"><bdi dir="ltr">{shop.phone}</bdi></p> : null}
+
+            <p className="sq-note">المحل هو اللي بيأكد الطلب والسعر والتوصيل على واتساب.</p>
+
+            <div className="sq-panel">
+                {km !== null ? <InfoRow label="المسافة منك" value={fmtDistance(km)} /> : null}
+                <InfoRow label="التوصيل" value={shop.delivery ? 'مكتوب على الخريطة إنه بيوصّل' : 'مش موضح على الخريطة'} />
+                <InfoRow
+                    label="الطلب"
+                    value={shop.wa ? 'واتساب أو تليفون' : shop.tel ? 'تليفون' : 'على المحل'}
+                />
+                <InfoRow label="المواعيد" value={line ?? (shop.hours ? 'مواعيد كل يوم تحت' : 'مش موضحة على الخريطة')} />
+            </div>
+
             {spot ? (
                 <a className="sq-cta sq-cta-ghost" href={directionsUrl(shop.id, spot)} target="_blank" rel="noopener noreferrer">الاتجاهات على الخريطة</a>
             ) : null}
-
-            {shop.phone ? <p className="sq-phone"><bdi dir="ltr">{shop.phone}</bdi></p> : null}
 
             {shop.hours && !line ? (
                 <div className="sq-panel sq-hours">
@@ -602,12 +643,19 @@ function About() {
 function Tabs() {
     return (
         <nav className="sq-tabs" aria-label="أقسام الدليل">
-            <NavLink to="/" end also={['/bazaar']} className="sq-tab"><span>البازار</span></NavLink>
+            <NavLink to="/" end className="sq-tab"><span>المحلات</span></NavLink>
             <NavLink to="/tuk-tuk" className="sq-tab"><span>السواقين</span></NavLink>
-            <NavLink to="/shops" className="sq-tab"><span>المحلات</span></NavLink>
             <NavLink to="/add" className="sq-tab"><span>أضف محلك</span></NavLink>
-            <NavLink to="/blog" className="sq-tab"><span>المدونة</span></NavLink>
-            <NavLink to="/about" className="sq-tab"><span>عن التطبيق</span></NavLink>
+            <NavLink to="/bazaar" className="sq-tab"><span>البازار</span></NavLink>
+        </nav>
+    );
+}
+
+function SubNav() {
+    return (
+        <nav className="sq-subnav" aria-label="روابط تانية">
+            <NavLink to="/blog" className="sq-sublink"><span>المدونة</span></NavLink>
+            <NavLink to="/about" className="sq-sublink"><span>عن التطبيق</span></NavLink>
         </nav>
     );
 }
@@ -779,8 +827,8 @@ function StatsPage({ id }: { id: string }) {
 function Pages() {
     const path = usePath();
     const shops = useShops();
-    if (path === '/' || path === '/bazaar') return <Bazaar />;
-    if (path === '/shops') return <Directory />;
+    if (path === '/' || path === '/shops') return <Directory />;
+    if (path === '/bazaar') return <Bazaar />;
     if (path === '/restaurants') return <Directory startCat="restaurant" />;
     if (path === '/tuk-tuk') return <TukTuk />;
     if (path === '/add') return <AddShop />;
@@ -832,6 +880,7 @@ export function App() {
                         <Pages />
 
                         {isVendor ? null : <Tabs />}
+                        {isVendor ? null : <SubNav />}
                         {isVendor ? null : <ContactLink />}
                         <Closing>نسخة أولى من الدليل. البيانات من خرائط جوجل، اتشيكت {CHECKED}.</Closing>
                     </div>

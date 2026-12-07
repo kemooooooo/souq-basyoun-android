@@ -1712,3 +1712,185 @@
 .sq-hero:not(.sq-hero-home):not(.sq-hero-shop) .sq-hero-sub {
     color: #56655e;
 }
+
+/* ===== تبسيط v17: أقسام واضحة في شبكة، كروت أكبر، تاب بار من ٤ ===== */
+.sq-cats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    overflow: visible;
+    padding-bottom: 0;
+    margin-inline: 0;
+    scroll-snap-type: none;
+}
+
+.sq-cat {
+    flex: none;
+    min-width: 0;
+    min-height: 96px;
+    gap: 6px;
+    padding: 14px 6px;
+}
+
+.sq-cat-icon {
+    width: 26px;
+    height: 26px;
+    color: var(--sq-green);
+}
+
+.sq-cat.is-on .sq-cat-icon {
+    color: #ffffff;
+}
+
+.sq-cat-name {
+    font-size: 14.5px;
+}
+
+.sq-cat-count {
+    font-size: 11.5px;
+}
+
+.sq-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px;
+}
+
+.sq-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sq-name {
+    font-size: 16.5px;
+    line-height: 1.35;
+}
+
+.sq-actions {
+    flex-direction: row;
+    gap: 8px;
+}
+
+.sq-btn {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    min-width: 0;
+    font-size: 14px;
+    border-radius: 12px;
+    line-height: 1.2;
+}
+
+.sq-btn-wa {
+    flex: 1.7 1 auto;
+}
+
+.sq-wa-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+}
+
+.sq-tabs {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.sq-tab {
+    font-size: 12.5px;
+    min-height: 44px;
+}
+
+.sq-subnav {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+}
+
+.sq-sublink {
+    font-size: 12.5px;
+    color: var(--sq-ink-2);
+}
+
+.sq-block-head h2 {
+    font-size: 15px;
+}
+
+.sq-tuk {
+    padding: 14px 16px;
+    min-height: 60px;
+}
+
+/* ===== تبسيط v17b: إعلان مطوي، برومبت موقع صغير، زر تثبيت رفيع ===== */
+.sq-notice {
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.sq-notice-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--sq-mint);
+    border: 1px solid var(--sq-line);
+    border-radius: 14px;
+    padding: 9px 12px;
+    font: inherit;
+    cursor: pointer;
+    min-height: 42px;
+}
+
+.sq-notice-head .sq-soon-badge {
+    font-size: 11.5px;
+    padding: 3px 9px;
+}
+
+.sq-notice-caret {
+    color: var(--sq-ink-2);
+    font-size: 9px;
+}
+
+.sq-notice p {
+    margin: 8px 4px 0;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--sq-ink-2);
+}
+
+.sq-geo {
+    padding: 10px 12px;
+    border-radius: 14px;
+}
+
+.sq-geo-text {
+    font-size: 12.5px;
+    line-height: 1.7;
+}
+
+.sq-geo-actions {
+    margin-top: 8px;
+    gap: 6px;
+}
+
+.sq-geo-yes,
+.sq-geo-no {
+    min-height: 40px;
+    font-size: 12.5px;
+    padding: 8px 12px;
+    border-radius: 10px;
+}
+
+.sq-install {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    border-radius: 12px;
+    margin-bottom: 2px;
+}
