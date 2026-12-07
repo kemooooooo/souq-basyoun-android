@@ -2283,3 +2283,12 @@ body {
 .sq-card {
     box-shadow: 0 2px 5px rgba(74, 52, 28, 0.09), 0 16px 30px -20px rgba(74, 52, 28, 0.6);
 }
+
+/* كارت أسعار النهاردة على الرئيسية */
+.sq-tuk-prices {
+    background: linear-gradient(180deg, #ffffff 0%, #fffdf7 100%);
+    border: 1px solid rgba(196, 178, 150, 0.9);
+}
+.sq-tuk-prices .sq-tuk-title {
+    color: #0f5c54;
+}

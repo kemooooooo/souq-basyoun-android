@@ -155,6 +155,8 @@ function ShopCard({ shop }: { shop: Shop }) {
 
 
 
+import { PricesPage, PriceForm } from './prices';
+
 const CAT_ICONS: Record<string, React.ReactNode> = {
     grocery: (<><path d="M4 5h2l2.2 9.5h9.3L20 8H7" /><circle cx="10" cy="19" r="1.3" /><circle cx="17" cy="19" r="1.3" /></>),
     produce: (<><path d="M19.2 4.8c-7.6 0-12.4 3.5-12.4 8.4 0 1.7.6 3.1 1.7 4.2 5.1 2.1 10.7-1.9 10.7-12.6Z" /><path d="M7.6 18.6C9.6 14.4 12.6 10.8 16.4 8.4" /></>),
@@ -301,6 +303,14 @@ function Directory({ startCat }: { startCat?: string }) {
                 </div>
                 <CategoryGrid cat={cat} onPick={setCat} counts={counts} />
             </section>
+
+            <Link to="/prices" className="sq-tuk sq-tuk-prices">
+                <span className="sq-tuk-text">
+                    <span className="sq-tuk-title">أسعار النهاردة</span>
+                    <span className="sq-tuk-sub">أسعار بيبعتها أصحاب المحلات بنفسهم</span>
+                </span>
+                <span className="sq-tuk-arrow" aria-hidden="true">‹</span>
+            </Link>
 
             <GeoPrompt />
 
@@ -831,6 +841,8 @@ function Pages() {
     const path = usePath();
     const shops = useShops();
     if (path === '/' || path === '/shops') return <Directory />;
+    if (path === '/prices') return <PricesPage />;
+    if (path === '/prices/add') return <PriceForm />;
     if (path === '/bazaar') return <Bazaar />;
     if (path === '/restaurants') return <Directory startCat="restaurant" />;
     if (path === '/tuk-tuk') return <TukTuk />;
