@@ -3,11 +3,19 @@ import { json, readJson, addLog, cleanText, limited } from '../_shared/lib.js';
 // Egypt has no DST: today is UTC+2.
 const today = () => new Date(Date.now() + 2 * 3600 * 1000).toISOString().slice(0, 10);
 
+const shiftDay = (day, delta) => {
+    const t = new Date(day + 'T00:00:00Z');
+    t.setUTCDate(t.getUTCDate() + delta);
+    return t.toISOString().slice(0, 10);
+};
+
 export async function onRequestGet({ env }) {
     const day = today();
     const data = await readJson(env, 'prices-v4', {});
     const rows = Array.isArray(data[day]) ? data[day] : [];
-    return json({ day, rows });
+    const prevDay = shiftDay(day, -1);
+    const prev = Array.isArray(data[prevDay]) ? data[prevDay] : [];
+    return json({ day, rows, prev: { day: prevDay, rows: prev } });
 }
 
 export async function onRequestPost({ env, request }) {

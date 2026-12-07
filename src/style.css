@@ -2440,3 +2440,57 @@ body {
 .sq-disc-hero-t span { font-size: var(--fs-12); color: rgba(255, 255, 255, 0.86); }
 .sq-disc-hero-go { margin-inline-start: auto; font-size: 24px; line-height: 1; color: rgba(255, 255, 255, 0.9); }
 .sq-shop-prices .sq-block-head h2 { color: var(--sq-green-deep); }
+
+/* ===== v23: اسم المحل المحفوظ على الموبايل + أسعار امبارح ===== */
+.sq-saved-shop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f2fbf5;
+    border: 1px solid rgba(31, 122, 90, 0.4);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: var(--fs-13);
+    color: var(--sq-green-deep);
+    text-align: start;
+}
+.sq-saved-shop b { font-weight: 800; }
+.sq-saved-shop button {
+    font: inherit;
+    font-size: var(--fs-12);
+    font-weight: 700;
+    color: var(--sq-green-deep);
+    background: #fff;
+    border: 1px solid rgba(31, 122, 90, 0.4);
+    border-radius: 10px;
+    padding: 7px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.sq-yest-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #fff8ea;
+    border: 1px solid rgba(190, 145, 55, 0.45);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    text-align: start;
+}
+.sq-yest-tag {
+    align-self: flex-start;
+    background: #b8791f;
+    color: #fff;
+    font-size: var(--fs-12);
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+.sq-yest-head h2 { margin: 0; font-size: var(--fs-15); color: #6b4a12; }
+.sq-yest-head p { margin: 0; font-size: var(--fs-12); color: #7a5a26; line-height: 1.7; }
+.sq-yest-row { background: #fbf6ec; opacity: 0.92; }
+.sq-yest-row .sq-price-val { color: #8a6a2a; }
+.sq-yest-mini { color: #b8791f; font-weight: 700; }

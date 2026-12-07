@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 export type PriceRow = { shop: string; item: string; price: number; at: string; discount?: number };
+type Board = { rows: PriceRow[]; prev: PriceRow[] };
 
 const num = (n: number) => new Intl.NumberFormat('en-US').format(n);
 const clock = (iso: string) =>
@@ -14,16 +15,28 @@ const dayLine = () => {
 
 const DISCOUNTS = [0, 5, 10, 15];
 
+// التاجر بيكتب اسم محله مرة واحدة، والموبايل بيفتكره — من غير حساب ولا تسجيل.
+const SHOP_KEY = 'sq-merchant-shop';
+const readShop = () => {
+    try { return localStorage.getItem(SHOP_KEY) || ''; } catch (e) { return ''; }
+};
+const writeShop = (name: string) => {
+    try { localStorage.setItem(SHOP_KEY, name); } catch (e) { /* التخزين مقفول؟ مش مشكلة */ }
+};
+
 // كل الصفحات بتاخد نفس الأسعار، فبنطلبها مرة واحدة.
-let pricesCache: Promise<PriceRow[]> | null = null;
+let pricesCache: Promise<Board> | null = null;
 const loadPrices = (force = false) => {
     if (!pricesCache || force) {
         pricesCache = fetch('/api/prices')
             .then((r) => r.json())
-            .then((d) => (Array.isArray(d.rows) ? (d.rows as PriceRow[]) : []))
+            .then((d) => ({
+                rows: Array.isArray(d.rows) ? (d.rows as PriceRow[]) : [],
+                prev: Array.isArray(d.prev && d.prev.rows) ? (d.prev.rows as PriceRow[]) : [],
+            }))
             .catch(() => {
                 pricesCache = null;
-                return [] as PriceRow[];
+                return { rows: [], prev: [] } as Board;
             });
     }
     return pricesCache;
@@ -70,17 +83,39 @@ export function Coupon({ row, onClose }: { row: PriceRow; onClose: () => void })
     );
 }
 
+function YesterdayRows({ rows, shopPage }: { rows: PriceRow[]; shopPage?: boolean }) {
+    return (
+        <div className="sq-list">
+            {rows.map((row, i) => (
+                <div className="sq-card sq-price sq-yest-row" key={row.shop + row.item + i}>
+                    <div className="sq-card-top">
+                        <span className="sq-price-item">{row.item}</span>
+                        <span className="sq-price-val"><bdi>{num(row.price)}</bdi> جنيه</span>
+                    </div>
+                    <p className="sq-meta">
+                        {shopPage ? 'المحل بعته امبارح' : row.shop} · <span className="sq-yest-mini">امبارح</span>
+                    </p>
+                </div>
+            ))}
+        </div>
+    );
+}
+
 export function PricesPage() {
     const [state, setState] = useState<'load' | 'ok' | 'fail'>('load');
     const [rows, setRows] = useState<PriceRow[]>([]);
+    const [prev, setPrev] = useState<PriceRow[]>([]);
     const [coupon, setCoupon] = useState<PriceRow | null>(null);
     const listRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         let alive = true;
-        loadPrices(true)
-            .then((list) => { if (alive) { setRows(list); setState('ok'); } })
-            .catch(() => { if (alive) setState('fail'); });
+        loadPrices(true).then((board) => {
+            if (!alive) return;
+            setRows(board.rows);
+            setPrev(board.prev);
+            setState('ok');
+        });
         return () => { alive = false; };
     }, []);
 
@@ -109,7 +144,7 @@ export function PricesPage() {
 
             {state === 'load' ? <p className="sq-fine">بنحمّل أسعار النهاردة...</p> : null}
 
-            {state === 'ok' && rows.length === 0 ? (
+            {state === 'ok' && rows.length === 0 && prev.length === 0 ? (
                 <div className="sq-panel">
                     <p className="sq-empty">مفيش أسعار وصلت النهاردة لسه.</p>
                     <p className="sq-fine">أول ما تاجر يبعت سعره هيتكتب هنا باسم محله ووقت الإرسال.</p>
@@ -145,35 +180,64 @@ export function PricesPage() {
                 </section>
             ) : null}
 
+            {state === 'ok' && rows.length === 0 && prev.length > 0 ? (
+                <section className="sq-block sq-yest">
+                    <div className="sq-yest-head">
+                        <span className="sq-yest-tag">أسعار امبارح</span>
+                        <h2>النهاردة لسه مفيش أسعار</h2>
+                        <p>التاجر مبعتش سعره النهاردة لسه. دي أسعار امبارح — السعر بيتغير، فاسأل المحل قبل ما تروح.</p>
+                    </div>
+                    <YesterdayRows rows={prev} />
+                </section>
+            ) : null}
+
             {coupon ? <Coupon row={coupon} onClose={() => setCoupon(null)} /> : null}
         </div>
     );
 }
 
-// أسعار المحل النهاردة جوه صفحته — بتظهر بس لو المحل بعت سعر النهاردة.
+// أسعار المحل النهاردة جوه صفحته — ولو مبعتش النهاردة، بنوضّح إن دي أسعار امبارح.
 export function ShopPrices({ shopName }: { shopName: string }) {
-    const [rows, setRows] = useState<PriceRow[] | null>(null);
+    const [today, setToday] = useState<PriceRow[] | null>(null);
+    const [yesterday, setYesterday] = useState<PriceRow[]>([]);
     const [coupon, setCoupon] = useState<PriceRow | null>(null);
 
     useEffect(() => {
         let alive = true;
-        loadPrices().then((all) => {
-            if (alive) setRows(all.filter((row) => sameShop(row.shop, shopName)));
+        loadPrices().then((board) => {
+            if (!alive) return;
+            setToday(board.rows.filter((row) => sameShop(row.shop, shopName)));
+            setYesterday(board.prev.filter((row) => sameShop(row.shop, shopName)));
         });
         return () => { alive = false; };
     }, [shopName]);
 
-    if (!rows || rows.length === 0) return null;
-    const disc = rows.find((r) => (r.discount || 0) > 0);
+    if (!today) return null;
+
+    if (today.length === 0 && yesterday.length > 0) {
+        return (
+            <section className="sq-block sq-shop-prices sq-yest">
+                <div className="sq-yest-head">
+                    <span className="sq-yest-tag">أسعار امبارح</span>
+                    <h2>المحل مبعتش سعره النهاردة لسه</h2>
+                    <p>دي أسعار امبارح — اسأل المحل قبل ما تروح.</p>
+                </div>
+                <YesterdayRows rows={yesterday} shopPage />
+            </section>
+        );
+    }
+
+    if (today.length === 0) return null;
+    const disc = today.find((r) => (r.discount || 0) > 0);
 
     return (
         <section className="sq-block sq-shop-prices">
             <div className="sq-block-head">
                 <h2>أسعار النهاردة عند المحل</h2>
-                <span>{num(rows.length)} سعر</span>
+                <span>{num(today.length)} سعر</span>
             </div>
             <div className="sq-list">
-                {rows.map((row, i) => (
+                {today.map((row, i) => (
                     <div className="sq-card sq-price" key={row.item + i}>
                         <div className="sq-card-top">
                             <span className="sq-price-item">{row.item}</span>
@@ -199,7 +263,10 @@ export function ShopPrices({ shopName }: { shopName: string }) {
 }
 
 export function PriceForm({ shopNames = [] }: { shopNames?: string[] }) {
-    const [shop, setShop] = useState('');
+    const stored = readShop();
+    const [shop, setShop] = useState(stored);
+    const [savedShop, setSavedShop] = useState(stored);
+    const [editShop, setEditShop] = useState(!stored);
     const [item, setItem] = useState('');
     const [price, setPrice] = useState('');
     const [discount, setDiscount] = useState(0);
@@ -207,6 +274,14 @@ export function PriceForm({ shopNames = [] }: { shopNames?: string[] }) {
     const [busy, setBusy] = useState(false);
     const [done, setDone] = useState(false);
     const [err, setErr] = useState('');
+
+    const reset = () => {
+        setItem('');
+        setPrice('');
+        setDiscount(0);
+        setErr('');
+        setDone(false);
+    };
 
     const send = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -225,6 +300,10 @@ export function PriceForm({ shopNames = [] }: { shopNames?: string[] }) {
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'fail');
+            const name = shop.trim();
+            writeShop(name);
+            setSavedShop(name);
+            setEditShop(false);
             pricesCache = null;
             setDone(true);
         } catch (e) {
@@ -240,7 +319,7 @@ export function PriceForm({ shopNames = [] }: { shopNames?: string[] }) {
                 <div className="sq-hero sq-hero-shop">
                     <h2 className="sq-hero-title">تمام، سعرك وصل</h2>
                     <p className="sq-hero-sub">
-                        هيظهر في «أسعار النهاردة» باسم {shop}
+                        هيظهر في «أسعار النهاردة» باسم {savedShop}
                         {discount ? `، ومعه كوبون خصم ${num(discount)}٪ لمستخدمين سوق بسيون.` : '.'}
                     </p>
                 </div>
@@ -249,7 +328,8 @@ export function PriceForm({ shopNames = [] }: { shopNames?: string[] }) {
                 ) : (
                     <p className="sq-fine">لو حبيت تجيب زباين أكتر، اختار خصم صغير المرة الجاية — بيظهر كوبون باسم محلك.</p>
                 )}
-                <a className="sq-cta" href="#/prices">شوف الأسعار</a>
+                <button type="button" className="sq-cta" onClick={reset}>ابعت سعر تاني</button>
+                <a className="sq-cta sq-cta-ghost" href="#/prices">شوف الأسعار</a>
             </div>
         );
     }
@@ -258,23 +338,36 @@ export function PriceForm({ shopNames = [] }: { shopNames?: string[] }) {
         <div className="sq-stack">
             <div className="sq-hero sq-hero-shop">
                 <h2 className="sq-hero-title">ابعت سعرك</h2>
-                <p className="sq-hero-sub">اسم المحل، الصنف، السعر. خلاص. مفيش تسجيل ولا حساب.</p>
+                <p className="sq-hero-sub">
+                    {savedShop && !editShop
+                        ? 'اسم محلك محفوظ على موبايلك — اكتب الصنف والسعر وابعت.'
+                        : 'اسم المحل، الصنف، السعر. خلاص. مفيش تسجيل ولا حساب.'}
+                </p>
             </div>
             <form className="sq-stack" onSubmit={send}>
-                <label className="sq-field">
-                    <span>اسم المحل</span>
-                    <input
-                        value={shop}
-                        onChange={(e) => setShop(e.target.value)}
-                        placeholder="مثال: سوبر ماركت ابو جبارة"
-                        maxLength={60}
-                        list="sq-shop-names"
-                    />
-                </label>
-                <datalist id="sq-shop-names">
-                    {shopNames.map((name) => <option key={name} value={name} />)}
-                </datalist>
-                <p className="sq-chip-hint">لو محلك في الدليل، اختار اسمه من اللي بيظهر — كده السعر يبان جوه صفحة محلك كمان.</p>
+                {savedShop && !editShop ? (
+                    <div className="sq-saved-shop">
+                        <span>بتبعت باسم <b>{savedShop}</b></span>
+                        <button type="button" onClick={() => { setEditShop(true); setShop(savedShop); }}>غيّر الاسم</button>
+                    </div>
+                ) : (
+                    <>
+                        <label className="sq-field">
+                            <span>اسم المحل</span>
+                            <input
+                                value={shop}
+                                onChange={(e) => setShop(e.target.value)}
+                                placeholder="مثال: سوبر ماركت ابو جبارة"
+                                maxLength={60}
+                                list="sq-shop-names"
+                            />
+                        </label>
+                        <datalist id="sq-shop-names">
+                            {shopNames.map((name) => <option key={name} value={name} />)}
+                        </datalist>
+                        <p className="sq-chip-hint">لو محلك في الدليل، اختار اسمه من اللي بيظهر — كده السعر يبان جوه صفحة محلك كمان. الموقع هيفتكر الاسم على موبايلك.</p>
+                    </>
+                )}
 
                 <label className="sq-field">
                     <span>الصنف</span>
