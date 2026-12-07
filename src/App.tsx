@@ -3,7 +3,7 @@ import { Closing, FileCard, Link, NavLink, TextLink, usePath, getReturnPath } fr
 import { categories, type Shop } from './shops';
 import type { Driver, DriverType } from './drivers';
 import { driverTypes, driverTypeLabel, hoursLabel } from './drivers';
-import { ContentCtx, bakedContent, fetchLiveContent, submitShop, mergedShops, useContent, type Content, type Post } from './content';
+import { ContentCtx, ContentToolsCtx, bakedContent, fetchLiveContent, submitShop, mergedShops, useContent, type Content, type Post } from './content';
 import { GeoPrompt, GeoProvider, coordsOf, directionsUrl, distanceKm, fmtDistance, useGeo, type Pos } from './geo';
 import { Admin } from './admin';
 import { Bazaar, BazaarJoin, Shelf, ShopProducts, VendorPage } from './vendor';
@@ -96,6 +96,19 @@ function TimeText({ text }: { text: string }) {
             ))}
         </>
     );
+}
+
+
+function useOffline() {
+    const [off, setOff] = React.useState(typeof navigator !== 'undefined' && navigator.onLine === false);
+    React.useEffect(() => {
+        const on = () => setOff(false);
+        const down = () => setOff(true);
+        window.addEventListener('online', on);
+        window.addEventListener('offline', down);
+        return () => { window.removeEventListener('online', on); window.removeEventListener('offline', down); };
+    }, []);
+    return off;
 }
 
 const initial = (name: string) => {
@@ -547,6 +560,7 @@ function TukTuk() {
 }
 
 function AddShop() {
+    const tools = React.useContext(ContentToolsCtx);
     const [name, setName] = useState('');
     const [cat, setCat] = useState('grocery');
     const [phone, setPhone] = useState('');
@@ -558,14 +572,16 @@ function AddShop() {
     const send = async () => {
         setError('');
         setState('sending');
-        const problem = await submitShop({ name, cat, area, phone, website });
+        const { problem, shop } = await submitShop({ name, cat, area, phone, website });
         if (problem) {
             setError(problem);
             setState('idle');
             return;
         }
+        // المحل بيظهر في الدليل على طول من غير ما نستنى تحديث الكاش
+        if (shop) tools.addShop(shop);
         setState('done');
-        fetchLiveContent();
+        void tools.refresh();
     };
 
     if (state === 'done') {
@@ -882,14 +898,24 @@ export function App() {
     const [content, setContent] = useState<Content>(bakedContent);
     const currentPath = usePath();
     const isVendor = currentPath.startsWith('/v/') || currentPath.startsWith('/stats/') || currentPath.startsWith('/shop/');
+    const tools = React.useMemo(() => ({
+        refresh: async () => {
+            const live = await fetchLiveContent();
+            if (live) setContent(live);
+        },
+        addShop: (shop: Shop) => setContent((prev) => ({ ...prev, shopsAdded: [shop, ...prev.shopsAdded.filter((s) => s.id !== shop.id)] })),
+    }), []);
     React.useEffect(() => {
         fetchLiveContent().then((live) => live && setContent(live));
     }, []);
+    const offline = useOffline();
     return (
+        <ContentToolsCtx.Provider value={tools}>
         <ContentCtx.Provider value={content}>
             <GeoProvider>
                 <FileCard lang="ar" dir="rtl">
                     <div className="sq-app">
+                        {offline ? <p className="sq-offline" role="status">مفيش نت دلوقتي — اللي شايفه آخر نسخة محفوظة على الموبايل، مش أسعار جديدة</p> : null}
                         <header className="sq-hero sq-hero-home">
                             <h1 className="sq-brand">سوق بسيون</h1>
                             <p className="sq-hero-sub">محلات ومطاعم بسيون — اطلب وهنوصّلك</p>
@@ -907,5 +933,6 @@ export function App() {
                 </FileCard>
             </GeoProvider>
         </ContentCtx.Provider>
+        </ContentToolsCtx.Provider>
     );
 }

@@ -16,5 +16,5 @@ export async function onRequestPost({ env, request }) {
     shops.push(shop);
     await env.CONTENT.put('shops', JSON.stringify(shops));
     await addLog(env, 'submission', `محل جديد من نموذج الإضافة: ${shop.name}`);
-    return json({ ok: true, id: shop.id });
+    return json({ ok: true, id: shop.id, shop });
 }

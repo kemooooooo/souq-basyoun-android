@@ -1,8 +1,25 @@
 import { build } from 'esbuild';
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const ORIGIN = 'https://souq-basyoun.pages.dev';
+
+// 0. حارس التطبيق: الـAPK ممنوع يشيل نسخة متجمدة من الموقع. لو الإعداد ده اتغير، البيلد بيفشل
+// بصوت عالي بدل ما الناس تفضل على نسخة قديمة ومحدش يعرف.
+{
+    const cap = JSON.parse(readFileSync('capacitor.config.json', 'utf8'));
+    const url = cap?.server?.url;
+    if (url !== ORIGIN) {
+        console.error('\n[BUILD FAILED] capacitor.config.json: server.url لازم يكون ' + ORIGIN + ' — لكنه ' + String(url) + '\n' +
+            'التطبيق بيحمّل الموقع الحقيقي دايمًا. لو شيلت السطر ده، الـAPK بيشتغل على نسخة متجمدة ومحدش بيشوف أي تحديث.\n');
+        process.exit(1);
+    }
+    if (cap?.server?.androidScheme !== 'https') {
+        console.error('\n[BUILD FAILED] capacitor.config.json: androidScheme لازم يكون https\n');
+        process.exit(1);
+    }
+    console.log('[guard] app points at the live site: ' + url);
+}
 
 // 1. Shop index. The Pages Functions and the link-preview cards read the same list the app shows,
 //    so a shop is never described two different ways.

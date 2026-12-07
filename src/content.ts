@@ -93,10 +93,23 @@ export function hoursText(h: VendorHours): string | null {
     return null;
 }
 
+// محل واحد بيتكرر لما صاحبه يبعت النموذج أكتر من مرة (مثلاً لأنه مالقاش اسمه في الدليل).
+// بنعتمد على الاسم + الرقم: نفس المحل بنفس الرقم = محل واحد.
+const shopKey = (shop: Shop) => `${String(shop.name || '').replace(/\s+/g, ' ').trim()}|${shop.tel || shop.phone || ''}`;
+
 export function mergedShops(content: Content): Shop[] {
     const hidden = new Set(content.shopsHidden);
+    const seenId = new Set<string>();
+    const seenShop = new Set<string>();
     return [...baseShops, ...content.shopsAdded]
-        .filter((shop) => !hidden.has(shop.id))
+        .filter((shop) => {
+            if (hidden.has(shop.id) || seenId.has(shop.id)) return false;
+            seenId.add(shop.id);
+            const key = shopKey(shop);
+            if (seenShop.has(key)) return false;
+            seenShop.add(key);
+            return true;
+        })
         .map((shop) => {
             let out = shop;
             const override = content.shopPhones[shop.id];
@@ -123,19 +136,29 @@ export async function fetchLiveContent(): Promise<Content | null> {
     }
 }
 
-export async function submitShop(data: { name: string; cat: string; area: string; phone: string; website?: string }): Promise<string | null> {
+export type SubmitResult = { problem: string | null; shop?: Shop };
+
+// بيرجّع المحل اللي اتسجل على السيرفر نفسه، عشان يظهر في الدليل فورًا من غير ما نستنى الكاش.
+export async function submitShop(data: { name: string; cat: string; area: string; phone: string; website?: string }): Promise<SubmitResult> {
     try {
         const res = await fetch(apiUrl('/api/submit-shop'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
-        if (res.ok) return null;
+        if (res.ok) {
+            const ok = (await res.json().catch(() => ({}))) as { shop?: Shop };
+            return { problem: null, shop: ok.shop };
+        }
         const err = (await res.json().catch(() => ({}))) as { error?: string };
-        if (err.error === 'phone') return 'الرقم لازم يبقى موبايل مصري صحيح (01xxxxxxxxx)';
-        if (err.error === 'name') return 'اكتب اسم المحل';
-        if (err.error === 'too_many') return 'حاولت كتير، جرّب بعد شوية';
-        return 'حصلت مشكلة، جرّب تاني';
+        if (err.error === 'phone') return { problem: 'الرقم لازم يبقى موبايل مصري صحيح (01xxxxxxxxx)' };
+        if (err.error === 'name') return { problem: 'اكتب اسم المحل' };
+        if (err.error === 'too_many') return { problem: 'حاولت كتير، جرّب بعد شوية' };
+        return { problem: 'حصلت مشكلة، جرّب تاني' };
     } catch (e) {
-        return 'مفيش اتصال بالنت';
+        return { problem: 'مفيش اتصال بالنت' };
     }
 }
+
+// أدوات المحتوى: تحديث فوري بعد أي إضافة، عشان اللي بيضيف حاجة يلاقيها على طول.
+export type ContentTools = { refresh: () => Promise<void>; addShop: (shop: Shop) => void };
+export const ContentToolsCtx = React.createContext<ContentTools>({ refresh: async () => {}, addShop: () => {} });
 
 export const ContentCtx = React.createContext<Content>(bakedContent);
 export const useContent = () => React.useContext(ContentCtx);
