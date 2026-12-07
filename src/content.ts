@@ -112,7 +112,9 @@ export function mergedShops(content: Content): Shop[] {
         })
         .map((shop) => {
             let out = shop;
-            const override = content.shopPhones[shop.id];
+            // اللي التاجر نفسه بعته هو الأساس: أي رقم حد تاني حطه للمحل ده مبيغلبش رقمه
+            const merchantOwn = (shop as Shop & { source?: string }).source === 'submission';
+            const override = merchantOwn ? '' : content.shopPhones[shop.id];
             const intl = override ? toIntl(override) : null;
             if (intl) out = { ...out, phone: toLocal(intl), tel: intl, wa: intl };
             // what the shop owner entered on their own vendor link wins over the older data
