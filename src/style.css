@@ -1894,3 +1894,222 @@
     border-radius: 12px;
     margin-bottom: 2px;
 }
+
+/* ===== v18: الخط والمساحة (طباعة عربية + سطح أنضف) ===== */
+:root {
+    /* مقياس واحد للأحجام بدل أرقام متفرقة */
+    --fs-11: 11.5px;
+    --fs-12: 12.5px;
+    --fs-13: 13.5px;
+    --fs-14: 14.5px;
+    --fs-15: 15px;
+    --fs-17: 16.5px;
+    --fs-19: 18.5px;
+    --fs-22: 22px;
+    --fs-26: 26px;
+    --lh-body: 1.75;
+    --lh-tight: 1.35;
+    --r-card: 18px;
+    --r-hero: 22px;
+    --sq-font: "Cairo", "Noto Kufi Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    --sh-card: 0 1px 2px rgba(24, 44, 38, 0.05), 0 10px 24px -16px rgba(24, 44, 38, 0.28);
+    --sh-lift: 0 2px 4px rgba(24, 44, 38, 0.06), 0 16px 34px -20px rgba(24, 44, 38, 0.34);
+}
+
+html {
+    background: #f7f2e8;
+}
+
+body {
+    font-family: var(--sq-font);
+    font-size: var(--fs-15);
+    line-height: var(--lh-body);
+    letter-spacing: 0;
+    color: var(--sq-ink);
+    background:
+        radial-gradient(120% 55% at 50% -5%, #fffdf9 0%, rgba(255, 253, 249, 0) 62%),
+        linear-gradient(180deg, #faf6ee 0%, #f5efe4 55%, #f2ebdf 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, .sq-hero-title, .sq-block-head h2, .sq-name {
+    font-weight: 700;
+    line-height: var(--lh-tight);
+    letter-spacing: 0;
+}
+
+.sq-hero {
+    background:
+        radial-gradient(120% 90% at 50% -30%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(165deg, #12635a 0%, #0f5c54 45%, #0a443e 100%);
+    border-radius: var(--r-hero);
+    box-shadow: 0 10px 26px -18px rgba(10, 68, 62, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.sq-hero-title {
+    font-size: var(--fs-26);
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.sq-hero-sub {
+    font-size: var(--fs-13);
+    line-height: 1.6;
+    opacity: 0.92;
+}
+
+.sq-card,
+.sq-cat,
+.sq-panel,
+.sq-search,
+.sq-tuk,
+.sq-geo,
+.sq-notice-head,
+.sq-post-card {
+    border-radius: var(--r-card);
+}
+
+.sq-card {
+    box-shadow: var(--sh-card);
+    border: 1px solid rgba(232, 225, 213, 0.85);
+    background: linear-gradient(180deg, #ffffff 0%, #fffdfa 100%);
+}
+
+.sq-card:active {
+    box-shadow: var(--sh-lift);
+}
+
+.sq-cat {
+    background: linear-gradient(180deg, #ffffff 0%, #fdfbf6 100%);
+    border: 1px solid rgba(232, 225, 213, 0.9);
+    box-shadow: 0 1px 2px rgba(24, 44, 38, 0.04);
+}
+
+.sq-cat.is-on {
+    background: linear-gradient(180deg, #12635a 0%, #0d4f47 100%);
+    border-color: transparent;
+    box-shadow: 0 8px 18px -12px rgba(10, 68, 62, 0.7);
+}
+
+.sq-cat-name {
+    font-size: var(--fs-14);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.sq-cat-count {
+    font-size: var(--fs-11);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+}
+
+.sq-block-head h2 {
+    font-size: var(--fs-17);
+    font-weight: 700;
+}
+
+.sq-block-head span {
+    font-size: var(--fs-12);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+}
+
+.sq-name {
+    font-size: var(--fs-17);
+    font-weight: 700;
+}
+
+.sq-meta {
+    font-size: var(--fs-12);
+    line-height: 1.6;
+}
+
+.sq-btn {
+    font-size: var(--fs-14);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.sq-tab {
+    font-size: var(--fs-12);
+    font-weight: 600;
+}
+
+.sq-search input {
+    font-family: inherit;
+    font-size: var(--fs-14);
+}
+
+.sq-phone,
+.sq-info-row b,
+.sq-dist,
+.sq-hours,
+.sq-time {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+}
+
+.sq-fine,
+.sq-note,
+.sq-geo-text {
+    font-size: var(--fs-12);
+    line-height: 1.7;
+}
+
+/* ===== v18b: سطح التطبيق — ورق دافي مع حبيبات خفيفة وظل حقيقي للكروت ===== */
+.sq-app {
+    background-color: #f7f1e6;
+    background-image:
+        url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
+        radial-gradient(135% 55% at 50% -8%, #fffdf8 0%, rgba(255, 253, 248, 0) 58%),
+        linear-gradient(180deg, #faf5ec 0%, #f3ecdf 62%, #efe7d8 100%);
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-size: 140px 140px, auto, auto;
+}
+
+.sq-hero-title {
+    font-size: 24px;
+}
+
+.sq-card {
+    box-shadow: 0 1px 1px rgba(24, 44, 38, 0.05), 0 12px 26px -18px rgba(24, 44, 38, 0.42);
+    border: 1px solid rgba(230, 222, 208, 0.95);
+}
+
+.sq-cat {
+    box-shadow: 0 1px 1px rgba(24, 44, 38, 0.04), 0 8px 18px -16px rgba(24, 44, 38, 0.4);
+    border: 1px solid rgba(230, 222, 208, 0.95);
+}
+
+.sq-search {
+    background: #ffffff;
+    border: 1px solid rgba(230, 222, 208, 0.95);
+    box-shadow: 0 1px 1px rgba(24, 44, 38, 0.04), 0 8px 18px -16px rgba(24, 44, 38, 0.35);
+}
+
+/* صفحة المحل: هيدر أبيض بوتيك، مش البلوك الغامق */
+.sq-hero.sq-hero-shop {
+    background: linear-gradient(180deg, #ffffff 0%, #fffdf9 100%);
+    border: 1px solid rgba(230, 222, 208, 0.95);
+    box-shadow: 0 1px 1px rgba(24, 44, 38, 0.05), 0 12px 26px -18px rgba(24, 44, 38, 0.42);
+}
+
+/* ===== لوحة أسعار النهاردة ===== */
+.sq-price { padding: 14px; }
+.sq-price-item { font-weight: 700; font-size: var(--fs-15); }
+.sq-price-val { margin-inline-start: auto; font-weight: 700; color: var(--sq-green); font-variant-numeric: tabular-nums; }
+.sq-field { display: flex; flex-direction: column; gap: 6px; }
+.sq-field span { font-size: var(--fs-12); color: var(--sq-ink-2); font-weight: 600; }
+.sq-field input {
+    font: inherit;
+    font-size: var(--fs-15);
+    background: #fff;
+    border: 1px solid rgba(230, 222, 208, 0.95);
+    border-radius: 14px;
+    padding: 14px;
+    min-height: 52px;
+    box-shadow: 0 1px 1px rgba(24, 44, 38, 0.04);
+}
+.sq-hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
