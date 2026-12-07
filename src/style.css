@@ -2113,3 +2113,173 @@ h1, h2, h3, .sq-hero-title, .sq-block-head h2, .sq-name {
     box-shadow: 0 1px 1px rgba(24, 44, 38, 0.04);
 }
 .sq-hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* ===== v19: سطح أغمق وأدفأ + أيقونات ألطف بلون ===== */
+.sq-app {
+    background-color: #ece2cf;
+    background-image:
+        url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E"),
+        radial-gradient(130% 50% at 50% -6%, #f8f0e2 0%, rgba(248, 240, 226, 0) 58%),
+        linear-gradient(180deg, #f3ebdc 0%, #e9dfcb 60%, #e4d8c1 100%);
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-size: 140px 140px, auto, auto;
+}
+
+.sq-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fffdf8 100%);
+    border: 1px solid rgba(206, 191, 168, 0.85);
+    box-shadow: 0 2px 4px rgba(74, 52, 28, 0.07), 0 14px 28px -20px rgba(74, 52, 28, 0.55);
+}
+
+.sq-cat {
+    background: linear-gradient(180deg, #ffffff 0%, #fffcf5 100%);
+    border: 1px solid rgba(206, 191, 168, 0.85);
+    box-shadow: 0 2px 4px rgba(74, 52, 28, 0.06), 0 12px 22px -18px rgba(74, 52, 28, 0.5);
+}
+
+.sq-search {
+    border: 1px solid rgba(206, 191, 168, 0.9);
+    box-shadow: 0 2px 4px rgba(74, 52, 28, 0.06), 0 12px 22px -18px rgba(74, 52, 28, 0.45);
+}
+
+/* الأيقونة: مربع ملون ناعم + خط أتخن شوية، نفس العيلة في كل الأقسام */
+.sq-cat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    background: var(--tint, #eef1e9);
+    color: var(--tint-ink, var(--sq-green));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 2px 6px -3px rgba(60, 42, 22, 0.35);
+    transition: transform 0.15s ease;
+}
+
+.sq-cat-icon svg {
+    width: 25px;
+    height: 25px;
+    display: block;
+}
+
+.sq-cat:active .sq-cat-icon {
+    transform: scale(0.94);
+}
+
+.sq-cat[data-cat="grocery"] { --tint: #e9f1dc; --tint-ink: #47692c; }
+.sq-cat[data-cat="produce"] { --tint: #fde9cf; --tint-ink: #a9610f; }
+.sq-cat[data-cat="pharmacy"] { --tint: #dceaf6; --tint-ink: #1d5c86; }
+.sq-cat[data-cat="mobile"] { --tint: #e6e2f8; --tint-ink: #4a3d8c; }
+.sq-cat[data-cat="hardware"] { --tint: #f2e6d7; --tint-ink: #7f5527; }
+.sq-cat[data-cat="clothes"] { --tint: #fbe2ec; --tint-ink: #963c60; }
+.sq-cat[data-cat="restaurant"] { --tint: #fce5d5; --tint-ink: #a04a1d; }
+.sq-cat[data-cat="electric"] { --tint: #fff2cd; --tint-ink: #86650a; }
+.sq-cat[data-cat="garage"] { --tint: #e0ecef; --tint-ink: #2b5a64; }
+
+.sq-cat.is-on {
+    background: linear-gradient(180deg, #12635a 0%, #0d4f47 100%);
+    border-color: transparent;
+}
+
+.sq-cat.is-on .sq-cat-icon {
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--tint-ink, #0f5c54);
+}
+
+.sq-cat.is-on .sq-cat-name,
+.sq-cat.is-on .sq-cat-count {
+    color: #ffffff;
+}
+
+/* سطح أغمق سنة كمان */
+.sq-app {
+    background-color: #e6d8bf;
+    background-image:
+        url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
+        radial-gradient(130% 48% at 50% -6%, #f6ecda 0%, rgba(246, 236, 218, 0) 56%),
+        linear-gradient(180deg, #efe4d1 0%, #e3d5bc 58%, #dccdb2 100%);
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-size: 140px 140px, auto, auto;
+}
+
+.sq-card,
+.sq-cat {
+    border-color: rgba(196, 178, 150, 0.9);
+}
+
+/* ===== v19c: سطح أغمق + أيقونات محترمة بهوية واحدة + إيقاع أضيق ===== */
+body {
+    background: linear-gradient(180deg, #e6d8bd 0%, #dccbaa 100%);
+}
+
+.sq-app {
+    background-color: #dbc9a8;
+    background-image:
+        url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),
+        radial-gradient(125% 45% at 50% -4%, #efe2c9 0%, rgba(239, 226, 201, 0) 55%),
+        linear-gradient(180deg, #e7dabf 0%, #dbc9a8 58%, #d2bf9c 100%);
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-size: 140px 140px, auto, auto;
+    border-color: rgba(184, 163, 130, 0.9);
+    gap: 10px;
+    padding-top: 10px;
+}
+
+/* أيقونة واحدة العيلة: مربع دافي هادي + رمز تيل، والمختار بيتقلب تيل */
+.sq-cat[data-cat] .sq-cat-icon {
+    background: #f2ecdf;
+    color: #0f5c54;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(190, 172, 141, 0.55);
+}
+
+.sq-cat[data-cat] .sq-cat-icon svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.9;
+}
+
+.sq-cat.is-on .sq-cat-icon {
+    background: rgba(255, 255, 255, 0.96);
+    color: #0a443e;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+/* إيقاع أضيق: أقل فراغ ميت */
+.sq-hero {
+    padding: 18px 16px 16px;
+}
+
+.sq-hero-title {
+    font-size: 22px;
+}
+
+.sq-block {
+    gap: 8px;
+}
+
+.sq-block-head {
+    margin-bottom: 2px;
+}
+
+.sq-block-head h2 {
+    color: #33291a;
+    font-size: 16px;
+}
+
+.sq-block-head span {
+    color: #6b5c45;
+}
+
+.sq-cats {
+    gap: 7px;
+}
+
+.sq-cat {
+    min-height: 88px;
+    padding: 11px 6px;
+    gap: 5px;
+}
+
+.sq-card {
+    box-shadow: 0 2px 5px rgba(74, 52, 28, 0.09), 0 16px 30px -20px rgba(74, 52, 28, 0.6);
+}

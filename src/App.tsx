@@ -157,7 +157,7 @@ function ShopCard({ shop }: { shop: Shop }) {
 
 const CAT_ICONS: Record<string, React.ReactNode> = {
     grocery: (<><path d="M4 5h2l2.2 9.5h9.3L20 8H7" /><circle cx="10" cy="19" r="1.3" /><circle cx="17" cy="19" r="1.3" /></>),
-    produce: (<><path d="M12 8.5c-3 0-5 2.2-5 5.1C7 16.6 9.2 19 12 19s5-2.4 5-5.4c0-2.9-2-5.1-5-5.1Z" /><path d="M12 8.5c0-2 1.1-3.5 3-4.2" /></>),
+    produce: (<><path d="M19.2 4.8c-7.6 0-12.4 3.5-12.4 8.4 0 1.7.6 3.1 1.7 4.2 5.1 2.1 10.7-1.9 10.7-12.6Z" /><path d="M7.6 18.6C9.6 14.4 12.6 10.8 16.4 8.4" /></>),
     pharmacy: (<><path d="M7 10h10l-1.1 7.4a2 2 0 0 1-2 1.7h-3.8a2 2 0 0 1-2-1.7Z" /><path d="M6.2 10h11.6" /><path d="M14.7 9.4 17.1 4.7" /><circle cx="17.8" cy="3.9" r="1.2" /></>),
     mobile: (<><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></>),
     hardware: (<><path d="M14.6 4.2a4.4 4.4 0 0 0 4.2 5.5l-8.6 8.6a2.2 2.2 0 1 1-3.1-3.1l8.6-8.6a4.4 4.4 0 0 0-1.1-2.4Z" /></>),
@@ -169,9 +169,11 @@ const CAT_ICONS: Record<string, React.ReactNode> = {
 
 function CatIcon({ cat }: { cat: string }) {
     return (
-        <svg viewBox="0 0 24 24" className="sq-cat-icon" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-            {CAT_ICONS[cat] ?? <circle cx="12" cy="12" r="8" />}
-        </svg>
+        <span className="sq-cat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {CAT_ICONS[cat] ?? <circle cx="12" cy="12" r="8" />}
+            </svg>
+        </span>
     );
 }
 
@@ -213,6 +215,7 @@ function CategoryGrid({ cat, onPick, counts }: { cat: string; onPick: (next: str
                     key={item.key}
                     type="button"
                     className={cat === item.key ? 'sq-cat is-on' : 'sq-cat'}
+                    data-cat={item.key}
                     onClick={() => onPick(cat === item.key ? 'all' : item.key)}
                 >
                     <CatIcon cat={item.key} />
