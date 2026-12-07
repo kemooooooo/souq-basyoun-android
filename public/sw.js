@@ -1,4 +1,4 @@
-const CACHE = 'souq-basyoun-v9';
+const CACHE = 'souq-basyoun-v10';
 const SHELL = ['./', './index.html', './app.js', './app.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

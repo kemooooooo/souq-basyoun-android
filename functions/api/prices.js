@@ -5,7 +5,7 @@ const today = () => new Date(Date.now() + 2 * 3600 * 1000).toISOString().slice(0
 
 export async function onRequestGet({ env }) {
     const day = today();
-    const data = await readJson(env, 'prices-v2', {});
+    const data = await readJson(env, 'prices-v3', {});
     const rows = Array.isArray(data[day]) ? data[day] : [];
     return json({ day, rows });
 }
@@ -24,12 +24,12 @@ export async function onRequestPost({ env, request }) {
     if (item.length < 2) return json({ error: 'item' }, 400);
     if (!Number.isFinite(price) || price <= 0 || price > 100000) return json({ error: 'price' }, 400);
     const day = today();
-    const data = await readJson(env, 'prices-v2', {});
+    const data = await readJson(env, 'prices-v3', {});
     const rows = Array.isArray(data[day]) ? data[day] : [];
     const kept = rows.filter((row) => !(row.shop === shop && row.item === item));
     kept.unshift({ shop, item, price: Math.round(price * 100) / 100, discount, at: new Date().toISOString() });
     data[day] = kept.slice(0, 300);
-    await env.CONTENT.put('prices-v2', JSON.stringify(data));
+    await env.CONTENT.put('prices-v3', JSON.stringify(data));
     await addLog(env, 'price', `${shop}: ${item} = ${price}${discount ? ` (خصم ${discount}%)` : ''}`);
     return json({ ok: true, day, count: data[day].length });
 }
@@ -53,11 +53,11 @@ export async function onRequestDelete({ env, request }) {
     const item = cleanText(url.searchParams.get('item') || '', 40);
     const day = url.searchParams.get('day') || today();
     if (!shop) return json({ error: 'shop' }, 400);
-    const data = await readJson(env, 'prices-v2', {});
+    const data = await readJson(env, 'prices-v3', {});
     const rows = Array.isArray(data[day]) ? data[day] : [];
     const kept = rows.filter((row) => !(row.shop === shop && (!item || row.item === item)));
     data[day] = kept;
-    await env.CONTENT.put('prices-v2', JSON.stringify(data));
+    await env.CONTENT.put('prices-v3', JSON.stringify(data));
     await addLog(env, 'price', `مسح سعر: ${shop}${item ? ' — ' + item : ''}`);
     return json({ ok: true, day, count: kept.length });
 }

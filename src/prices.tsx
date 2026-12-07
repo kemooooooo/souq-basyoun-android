@@ -185,7 +185,7 @@ export function PriceForm() {
                                 onClick={() => setDiscount(d)}
                                 aria-pressed={discount === d}
                             >
-                                {d === 0 ? 'مفيش' : `خصم ${arNum(d)}٪`}
+                                {d === 0 ? 'مفيش' : `${arNum(d)}٪`}
                             </button>
                         ))}
                     </div>
