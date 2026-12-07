@@ -7,6 +7,8 @@
     "backgroundColor": "#0f1613"
   },
   "server": {
-    "androidScheme": "https"
+    "url": "https://souq-basyoun.pages.dev",
+    "androidScheme": "https",
+    "cleartext": false
   }
 }

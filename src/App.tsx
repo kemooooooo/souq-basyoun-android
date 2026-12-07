@@ -135,7 +135,7 @@ function ShopCard({ shop }: { shop: Shop }) {
                 <span className="sq-avatar" aria-hidden="true">{initial(shop.name)}</span>
                 <div className="sq-card-text">
                     <Link to={`/shop/${shop.id}`} className="sq-name">{shop.name}</Link>
-                    <p className="sq-meta">{cat?.short} · {shop.area}{km !== null ? <> · <span className="sq-dist">{fmtDistance(km)}</span></> : null}{(shop as Shop & { source?: string }).source === 'submission' ? <> · <span className="sq-new">أضافه صاحب المحل</span></> : null}</p>
+                    <p className="sq-meta">{cat ? `${cat.short} · ` : ''}{shop.area}{km !== null ? <> · <span className="sq-dist">{fmtDistance(km)}</span></> : null}{(shop as Shop & { source?: string }).source === 'submission' ? <> · <span className="sq-new">أضافه صاحب المحل</span></> : null}</p>
                 </div>
             </div>
             <div className="sq-actions">
@@ -409,7 +409,7 @@ function ShopPage({ id }: { id: string }) {
                 <Link to={getReturnPath()} className="sq-back">رجوع</Link>
                 <span className="sq-avatar sq-avatar-big" aria-hidden="true">{initial(shop.name)}</span>
                 <h2 className="sq-hero-title">{shop.name}</h2>
-                <p className="sq-hero-sub">{cat?.label} · {shop.area} · بسيون</p>
+                <p className="sq-hero-sub">{cat ? `${cat.label} · ` : ''}{shop.area} · بسيون</p>
                 <Stars shop={shop} />
             </div>
 

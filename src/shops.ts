@@ -1047,4 +1047,19 @@ export const shops: Shop[] = [
         "reviews": 5,
         "map": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B1%D9%83%D8%B2+%D8%A3%D9%88%D9%84%D8%A7%D8%AF+%D8%A7%D8%A8%D9%88+%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84+%D9%84%D8%B5%D9%8A%D8%A7%D9%86%D8%A9+%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA+%D9%88%D9%82%D8%B7%D8%B9+%D8%BA%D9%8A%D8%A7%D8%B1%D9%87%D8%A7&query_place_id=ChIJJejurNlL9hQRuk9-yXu5LqE"
     }
+    ,
+    {
+        "id": "shop-abdullah-qatsha",
+        "name": "ماركت عبدالله القطشه",
+        "cat": "",
+        "area": "مدينة بسيون",
+        "phone": null,
+        "tel": null,
+        "wa": null,
+        "hours": null,
+        "delivery": false,
+        "rating": null,
+        "reviews": 0,
+        "map": ""
+    }
 ];
