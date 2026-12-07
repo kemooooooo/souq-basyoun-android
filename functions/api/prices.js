@@ -1,7 +1,7 @@
 import { json, readJson, addLog, cleanText, limited } from '../_shared/lib.js';
 
 // Egypt has no DST: today is UTC+2.
-const today = () => new Date(Date.now() + 2 * 3600 * 1000).toISOString().slice(0, 10);
+const today = () => new Date(Date.now() + 2 * 3600 * 1000 - 86400000).toISOString().slice(0, 10);
 
 const shiftDay = (day, delta) => {
     const t = new Date(day + 'T00:00:00Z');
