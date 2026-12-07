@@ -155,7 +155,7 @@ function ShopCard({ shop }: { shop: Shop }) {
 
 
 
-import { PricesPage, PriceForm } from './prices';
+import { PricesPage, PriceForm, ShopPrices } from './prices';
 
 const CAT_ICONS: Record<string, React.ReactNode> = {
     grocery: (<><path d="M4 5h2l2.2 9.5h9.3L20 8H7" /><circle cx="10" cy="19" r="1.3" /><circle cx="17" cy="19" r="1.3" /></>),
@@ -427,6 +427,8 @@ function ShopPage({ id }: { id: string }) {
             ) : null}
 
             {shop.phone ? <p className="sq-phone"><bdi dir="ltr">{shop.phone}</bdi></p> : null}
+
+            <ShopPrices shopName={shop.name} />
 
             <p className="sq-note">المحل هو اللي بيأكد الطلب والسعر والتوصيل على واتساب.</p>
 
@@ -842,7 +844,7 @@ function Pages() {
     const shops = useShops();
     if (path === '/' || path === '/shops') return <Directory />;
     if (path === '/prices') return <PricesPage />;
-    if (path === '/prices/add') return <PriceForm />;
+    if (path === '/prices/add') return <PriceForm shopNames={shops.map((s) => s.name)} />;
     if (path === '/bazaar') return <Bazaar />;
     if (path === '/restaurants') return <Directory startCat="restaurant" />;
     if (path === '/tuk-tuk') return <TukTuk />;

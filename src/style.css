@@ -2408,3 +2408,35 @@ body {
     color: #fff;
 }
 .sq-chip-hint { margin: 2px 0 0; font-size: var(--fs-12); color: var(--sq-ink-2); line-height: 1.7; }
+
+/* ===== v22: بانر الخصم اللي بيشد العين + أسعار المحل ===== */
+.sq-disc-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: start;
+    font: inherit;
+    cursor: pointer;
+    padding: 14px 16px;
+    border: 1px solid rgba(31, 122, 90, 0.5);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #1f7a5a 0%, #2f9a72 100%);
+    color: #fff;
+    box-shadow: 0 12px 26px -16px rgba(20, 70, 52, 0.85);
+}
+.sq-disc-hero-n {
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 8px 12px;
+    min-width: 46px;
+    text-align: center;
+}
+.sq-disc-hero-t { display: flex; flex-direction: column; align-items: flex-start; text-align: start; gap: 3px; }
+.sq-disc-hero-t b { font-size: var(--fs-14); font-weight: 800; }
+.sq-disc-hero-t span { font-size: var(--fs-12); color: rgba(255, 255, 255, 0.86); }
+.sq-disc-hero-go { margin-inline-start: auto; font-size: 24px; line-height: 1; color: rgba(255, 255, 255, 0.9); }
+.sq-shop-prices .sq-block-head h2 { color: var(--sq-green-deep); }
