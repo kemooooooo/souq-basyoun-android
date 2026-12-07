@@ -98,8 +98,11 @@ function TimeText({ text }: { text: string }) {
     );
 }
 
-const initial = (name: string) =>
-    name.replace(/^(سوبر ماركت|محلات|محل|مركز|شركة|مطعم|مشويات|صيدليات|صيدلية)\s+/, '').trim().charAt(0);
+const initial = (name: string) => {
+    const stripped = name.replace(/^(سوبر ماركت|محلات|محل|مركز|شركة|مطعم|مشويات|صيدليات|صيدلية)\s+/, '').trim();
+    const word = stripped.split(/\s+/).find((part) => part.length > 1 && !/^[اأإآ]/.test(part)) || stripped;
+    return (word.replace(/^ال/, '') || word).charAt(0);
+};
 
 function hoursLine(shop: Shop) {
     if (!shop.hours) return null;
