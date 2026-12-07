@@ -158,7 +158,7 @@ function ShopCard({ shop }: { shop: Shop }) {
 const CAT_ICONS: Record<string, React.ReactNode> = {
     grocery: (<><path d="M4 5h2l2.2 9.5h9.3L20 8H7" /><circle cx="10" cy="19" r="1.3" /><circle cx="17" cy="19" r="1.3" /></>),
     produce: (<><path d="M12 8.5c-3 0-5 2.2-5 5.1C7 16.6 9.2 19 12 19s5-2.4 5-5.4c0-2.9-2-5.1-5-5.1Z" /><path d="M12 8.5c0-2 1.1-3.5 3-4.2" /></>),
-    pharmacy: (<><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6Z" /></>),
+    pharmacy: (<><path d="M7 10h10l-1.1 7.4a2 2 0 0 1-2 1.7h-3.8a2 2 0 0 1-2-1.7Z" /><path d="M6.2 10h11.6" /><path d="M14.7 9.4 17.1 4.7" /><circle cx="17.8" cy="3.9" r="1.2" /></>),
     mobile: (<><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></>),
     hardware: (<><path d="M14.6 4.2a4.4 4.4 0 0 0 4.2 5.5l-8.6 8.6a2.2 2.2 0 1 1-3.1-3.1l8.6-8.6a4.4 4.4 0 0 0-1.1-2.4Z" /></>),
     clothes: (<><path d="M9 4 4.6 6.6 6.1 11l1.9-1v10h8V10l1.9 1 1.5-4.4L15 4l-3 2Z" /></>),
