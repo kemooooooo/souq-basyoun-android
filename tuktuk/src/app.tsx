@@ -55,7 +55,6 @@ async function api(body: Record<string, unknown>) {
 
 export function App() {
     const [drivers, setDrivers] = React.useState<Driver[]>([]);
-    const [hasAdmin, setHasAdmin] = React.useState(false);
     const [loaded, setLoaded] = React.useState(false);
     const [kind, setKind] = React.useState<'all' | DriverType>('all');
     const [route, setRoute] = React.useState(() => (window.location.hash.startsWith('#/admin') ? 'admin' : 'home'));
@@ -65,7 +64,6 @@ export function App() {
             const res = await fetch('/api/drivers', { cache: 'no-store' });
             const data = await res.json();
             setDrivers(Array.isArray(data.drivers) ? data.drivers : []);
-            setHasAdmin(!!data.hasAdmin);
         } catch (e) {
             setDrivers([]);
         }
@@ -82,7 +80,7 @@ export function App() {
     const shown = kind === 'all' ? drivers : drivers.filter((d) => (d.type || 'tuk') === kind);
     const countOf = (key: DriverType) => drivers.filter((d) => (d.type || 'tuk') === key).length;
 
-    if (route === 'admin') return <Admin drivers={drivers} hasAdmin={hasAdmin} reload={load} />;
+    if (route === 'admin') return <Admin drivers={drivers} reload={load} />;
 
     return (
         <div className="wrap">
@@ -152,7 +150,7 @@ export function App() {
     );
 }
 
-function Admin({ drivers, hasAdmin, reload }: { drivers: Driver[]; hasAdmin: boolean; reload: () => Promise<void> }) {
+function Admin({ drivers, reload }: { drivers: Driver[]; reload: () => Promise<void> }) {
     const [key, setKey] = React.useState(() => { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; } });
     const [saved, setSaved] = React.useState(() => { try { return !!localStorage.getItem(KEY_STORE); } catch (e) { return false; } });
     const [msg, setMsg] = React.useState('');
@@ -163,18 +161,6 @@ function Admin({ drivers, hasAdmin, reload }: { drivers: Driver[]; hasAdmin: boo
     const [from, setFrom] = React.useState('');
     const [to, setTo] = React.useState('');
     const [phone, setPhone] = React.useState('');
-
-    const setup = async () => {
-        if (key.length < 4) { setMsg('كلمة السر لازم 4 حروف أو أرقام على الأقل'); return; }
-        setBusy(true);
-        const { ok, data } = await api({ action: 'setup', key });
-        setBusy(false);
-        if (!ok) { setMsg(data.error === 'already' ? 'في كلمة سر متظبطة قبل كده' : 'مش عارف أحفظ، جرّب تاني'); return; }
-        try { localStorage.setItem(KEY_STORE, key); } catch (e) { /* ignore */ }
-        setSaved(true);
-        setMsg('تمام، كلمة السر اتحفظت. اكتب أول سواق.');
-        await reload();
-    };
 
     const login = async () => {
         setBusy(true);
@@ -216,15 +202,9 @@ function Admin({ drivers, hasAdmin, reload }: { drivers: Driver[]; hasAdmin: boo
                 <a className="back" href="#/">‹ رجوع</a>
                 <h1 className="h2">إدارة السواقين</h1>
 
-                {!hasAdmin ? (
+                {!saved ? (
                     <>
-                        <p className="hint">أول مرة: اختار كلمة سر ليك لوحدك. مش هتتبعت لحد وهتتحفظ مشفرة.</p>
-                        <input className="in" type="password" placeholder="كلمة السر" value={key} onChange={(e) => setKey(e.target.value)} />
-                        <button className="save" type="button" disabled={busy} onClick={setup}>احفظ كلمة السر</button>
-                    </>
-                ) : !saved ? (
-                    <>
-                        <p className="hint">اكتب كلمة السر بتاعتك.</p>
+                        <p className="hint">كلمة سر إدارة سوق بسيون.</p>
                         <input className="in" type="password" placeholder="كلمة السر" value={key} onChange={(e) => setKey(e.target.value)} />
                         <button className="save" type="button" disabled={busy} onClick={login}>دخول</button>
                     </>

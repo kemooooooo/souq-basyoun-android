@@ -1,21 +1,34 @@
 // أرقام سواقين بسيون. التخزين في نفس الـKV بتاع سوق بسيون بس بمفتاح لوحده، فالبيانات منفصلة تمامًا.
+// الإدارة بتتأكد من كلمة السر عن طريق نقطة الدخول بتاعة سوق بسيون نفسها، فمفيش أي كلمة سر متخزنة هنا
+// ومفيش أي مسار لتسجيل كلمة سر من الموقع.
 const KEY = 'drivers-v1';
+const AUTH_URL = 'https://souq-basyoun.pages.dev/api/admin/login';
 const TYPES = ['tuk', 'car', 'half', 'jumbo', 'tri', 'van'];
 
 const json = (data, status = 200) =>
     new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
-const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
-const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-
 async function read(env) {
     const raw = await env.CONTENT.get(KEY);
-    if (!raw) return { admin: '', list: [] };
+    if (!raw) return { list: [] };
     try {
         const d = JSON.parse(raw);
-        return { admin: typeof d.admin === 'string' ? d.admin : '', list: Array.isArray(d.list) ? d.list : [] };
+        return { list: Array.isArray(d.list) ? d.list : [] };
     } catch (e) {
-        return { admin: '', list: [] };
+        return { list: [] };
+    }
+}
+
+// بتسأل سوق بسيون نفسه: صح = true، غلط = false، والنقطة مش شغالة = null
+async function isAdmin(key) {
+    if (!key || key.length < 4) return false;
+    try {
+        const res = await fetch(AUTH_URL, { method: 'POST', headers: { 'X-Admin-Passcode': key } });
+        if (res.status === 200) return true;
+        if (res.status === 401 || res.status === 429) return false;
+        return null;
+    } catch (e) {
+        return null;
     }
 }
 
@@ -33,7 +46,7 @@ const clock = (v) => (/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(String(v || '')) ? 
 
 export async function onRequestGet({ env }) {
     const data = await read(env);
-    return json({ drivers: data.list, hasAdmin: !!data.admin });
+    return json({ drivers: data.list });
 }
 
 export async function onRequestPost({ env, request }) {
@@ -43,19 +56,10 @@ export async function onRequestPost({ env, request }) {
     const key = String(body.key || '');
     const data = await read(env);
 
-    if (action === 'setup') {
-        if (data.admin) return json({ error: 'already' }, 409);
-        if (key.length < 4) return json({ error: 'short' }, 400);
-        data.admin = await sha(key);
-        await env.CONTENT.put(KEY, JSON.stringify(data));
-        return json({ ok: true });
-    }
-    if (action === 'check') {
-        if (!data.admin) return json({ ok: false, error: 'no_admin' });
-        return json({ ok: (await sha(key)) === data.admin });
-    }
-    if (!data.admin) return json({ error: 'no_admin' }, 400);
-    if ((await sha(key)) !== data.admin) return json({ error: 'unauthorized' }, 401);
+    const authed = await isAdmin(key);
+    if (authed === null) return json({ error: 'auth_unavailable' }, 503);
+    if (action === 'check') return json({ ok: authed });
+    if (!authed) return json({ error: 'unauthorized' }, 401);
 
     if (action === 'delete') {
         const id = String(body.id || '');
