@@ -58,13 +58,13 @@ function useInstall() {
     return { canInstall: Boolean(prompt), installed, iosHint, install };
 }
 
-function InstallBar() {
+function InstallBar({ compact = false }: { compact?: boolean }) {
     const { canInstall, installed, iosHint, install } = useInstall();
     if (installed) return null;
     if (canInstall) {
         return (
-            <button type="button" className="sq-install" onClick={install}>
-                ثبّت التطبيق على موبايلك
+            <button type="button" className={compact ? 'sq-install sq-install-link' : 'sq-install'} onClick={install}>
+                {compact ? 'ثبّت التطبيق' : 'ثبّت التطبيق على موبايلك'}
             </button>
         );
     }
@@ -899,6 +899,10 @@ export function App() {
     const currentPath = usePath();
     const isVendor = currentPath.startsWith('/v/') || currentPath.startsWith('/stats/') || currentPath.startsWith('/shop/');
     const bare = isVendor || currentPath === '/admin';
+    const isHome = currentPath === '/';
+    React.useEffect(() => {
+        document.documentElement.classList.toggle('sq-light', isHome);
+    }, [isHome]);
     const tools = React.useMemo(() => ({
         refresh: async () => {
             const live = await fetchLiveContent();
@@ -915,7 +919,7 @@ export function App() {
         <ContentCtx.Provider value={content}>
             <GeoProvider>
                 <FileCard lang="ar" dir="rtl">
-                    <div className="sq-app">
+                    <div className={isHome ? 'sq-app sq-home' : 'sq-app'}>
                         {offline ? <p className="sq-offline" role="status">مفيش نت دلوقتي — اللي شايفه آخر نسخة محفوظة على الموبايل، مش أسعار جديدة</p> : null}
                         {bare ? null : (
                             <>
@@ -923,8 +927,6 @@ export function App() {
                                     <h1 className="sq-brand">سوق بسيون</h1>
                                     <p className="sq-hero-sub">محلات ومطاعم بسيون — اطلب وهنوصّلك</p>
                                 </header>
-
-                                <InstallBar />
                             </>
                         )}
 
@@ -934,6 +936,7 @@ export function App() {
                         {bare ? null : <SubNav />}
                         {bare ? null : <ContactLink />}
                         <Closing>نسخة أولى من الدليل. البيانات من خرائط جوجل، اتشيكت {CHECKED}.</Closing>
+                        {bare ? null : <InstallBar compact />}
                     </div>
                 </FileCard>
             </GeoProvider>

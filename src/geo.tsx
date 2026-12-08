@@ -77,7 +77,7 @@ export function GeoPrompt() {
             <p className="sq-geo-text">
                 {state === 'asking'
                     ? 'ثواني... بنحدد مكانك.'
-                    : 'نستخدم موقعك نرتّبلك المحلات الأقرب ليك؟ مش بنحفظه ولا بنبعته لحد.'}
+                    : 'نرتّبلك المحلات الأقرب ليك؟'}
             </p>
             {state === 'idle' ? (
                 <div className="sq-geo-actions">
