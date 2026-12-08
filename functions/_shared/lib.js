@@ -48,6 +48,19 @@ export async function limited(env, req, bucket, max, windowSec) {
     return false;
 }
 
+// أسماء المسارات بالعربي عشان سطر السجل يبقى مقروء من غير لاتيني طويل.
+const ADMIN_WHERE = {
+    '/api/admin/login': 'تسجيل الدخول',
+    '/api/admin/content': 'تعديل المحتوى',
+    '/api/admin/shops': 'المحلات',
+    '/api/admin/products': 'المنتجات',
+    '/api/admin/taps': 'الأرقام',
+    '/api/admin/bazaar': 'البازار',
+    '/api/admin/vendor-link': 'لينك التاجر',
+    '/api/admin/log': 'السجل',
+    '/api/prices': 'الأسعار',
+};
+
 // Returns a Response when the caller is not the admin, otherwise null.
 export async function requireAdmin(env, req) {
     if (!env.ADMIN_PASSCODE) return json({ error: 'not_configured' }, 503);
@@ -55,8 +68,8 @@ export async function requireAdmin(env, req) {
     const given = req.headers.get('X-Admin-Passcode') || '';
     if (!given || !(await safeEqual(given, env.ADMIN_PASSCODE))) {
         // بنسجل المحاولة الفاشلة: الوقت والـIP والمسار. كلمة السر نفسها مبتتسجلش أبدًا.
-        const path = new URL(req.url).pathname;
-        await addLog(env, 'admin-denied', `محاولة دخول فاشلة — ${ip(req)} — ${req.method} ${path}`);
+        const where = ADMIN_WHERE[new URL(req.url).pathname] || 'مسار إدارة';
+        await addLog(env, 'admin-denied', `محاولة دخول فاشلة — ${ip(req)} — ${where}`);
         return json({ error: 'unauthorized' }, 401);
     }
     return null;

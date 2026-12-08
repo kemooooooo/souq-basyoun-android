@@ -51,8 +51,9 @@ export function Admin() {
 
     if (!authed) {
         return (
-            <div>
-                <div className="sq-hero">
+            <div className="sq-mod">
+                <div className="sq-hero sq-hero-shop">
+                    <Link to="/" className="sq-back">رجوع</Link>
                     <h2 className="sq-hero-title">دخول الإدارة</h2>
                     <p className="sq-hero-sub">للمسؤول بس</p>
                 </div>
@@ -348,7 +349,7 @@ function Log({ pass, tick }: { pass: string; tick: number }) {
             {rows.map((r, i) => (
                 <div key={i} className="sq-mod-row">
                     <div className="sq-mod-main">
-                        <span className="sq-mod-name">{r.kind === 'submission' ? '🟢 ' : r.kind === 'vendor' ? '🛍 ' : ''}{r.text}</span>
+                        <span className="sq-mod-name sq-log-name">{r.kind === 'submission' ? '🟢 ' : r.kind === 'vendor' ? '🛍 ' : ''}{r.text}</span>
                         <p className="sq-mod-sub">{fmtStamp(r.at)}</p>
                     </div>
                 </div>

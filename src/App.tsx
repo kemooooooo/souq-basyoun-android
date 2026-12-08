@@ -898,6 +898,7 @@ export function App() {
     const [content, setContent] = useState<Content>(bakedContent);
     const currentPath = usePath();
     const isVendor = currentPath.startsWith('/v/') || currentPath.startsWith('/stats/') || currentPath.startsWith('/shop/');
+    const bare = isVendor || currentPath === '/admin';
     const tools = React.useMemo(() => ({
         refresh: async () => {
             const live = await fetchLiveContent();
@@ -916,18 +917,22 @@ export function App() {
                 <FileCard lang="ar" dir="rtl">
                     <div className="sq-app">
                         {offline ? <p className="sq-offline" role="status">مفيش نت دلوقتي — اللي شايفه آخر نسخة محفوظة على الموبايل، مش أسعار جديدة</p> : null}
-                        <header className="sq-hero sq-hero-home">
-                            <h1 className="sq-brand">سوق بسيون</h1>
-                            <p className="sq-hero-sub">محلات ومطاعم بسيون — اطلب وهنوصّلك</p>
-                        </header>
+                        {bare ? null : (
+                            <>
+                                <header className="sq-hero sq-hero-home">
+                                    <h1 className="sq-brand">سوق بسيون</h1>
+                                    <p className="sq-hero-sub">محلات ومطاعم بسيون — اطلب وهنوصّلك</p>
+                                </header>
 
-                        <InstallBar />
+                                <InstallBar />
+                            </>
+                        )}
 
                         <Pages />
 
-                        {isVendor ? null : <Tabs />}
-                        {isVendor ? null : <SubNav />}
-                        {isVendor ? null : <ContactLink />}
+                        {bare ? null : <Tabs />}
+                        {bare ? null : <SubNav />}
+                        {bare ? null : <ContactLink />}
                         <Closing>نسخة أولى من الدليل. البيانات من خرائط جوجل، اتشيكت {CHECKED}.</Closing>
                     </div>
                 </FileCard>
