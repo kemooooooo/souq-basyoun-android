@@ -53,7 +53,12 @@ export async function requireAdmin(env, req) {
     if (!env.ADMIN_PASSCODE) return json({ error: 'not_configured' }, 503);
     if (await limited(env, req, 'admin', 150, 900)) return json({ error: 'too_many' }, 429);
     const given = req.headers.get('X-Admin-Passcode') || '';
-    if (!given || !(await safeEqual(given, env.ADMIN_PASSCODE))) return json({ error: 'unauthorized' }, 401);
+    if (!given || !(await safeEqual(given, env.ADMIN_PASSCODE))) {
+        // بنسجل المحاولة الفاشلة: الوقت والـIP والمسار. كلمة السر نفسها مبتتسجلش أبدًا.
+        const path = new URL(req.url).pathname;
+        await addLog(env, 'admin-denied', `محاولة دخول فاشلة — ${ip(req)} — ${req.method} ${path}`);
+        return json({ error: 'unauthorized' }, 401);
+    }
     return null;
 }
 
