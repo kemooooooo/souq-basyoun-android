@@ -1,4 +1,4 @@
-import { json, readJson, addLog, cleanText, limited } from '../_shared/lib.js';
+import { json, readJson, addLog, cleanText, limited, requireAdmin } from '../_shared/lib.js';
 
 // Egypt has no DST: today is UTC+2.
 const today = () => new Date(Date.now() + 2 * 3600 * 1000).toISOString().slice(0, 10);
@@ -42,20 +42,10 @@ export async function onRequestPost({ env, request }) {
     return json({ ok: true, day, count: data[day].length });
 }
 
-async function isAdmin(env, request) {
-    const given = request.headers.get('x-admin-passcode') || '';
-    if (!given || !env.ADMIN_PASSCODE) return false;
-    const enc = new TextEncoder();
-    const a = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(given)));
-    const b = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(env.ADMIN_PASSCODE)));
-    let d = 0;
-    for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
-    return d === 0;
-}
-
 // صاحب التطبيق بس: يمسح سعر غلط. ?shop=اسم المحل&item=الصنف (من غير item يمسح كل أسعار المحل النهاردة)
 export async function onRequestDelete({ env, request }) {
-    if (!(await isAdmin(env, request))) return json({ error: 'unauthorized' }, 401);
+    const denied = await requireAdmin(env, request);
+    if (denied) return denied;
     const url = new URL(request.url);
     const shop = cleanText(url.searchParams.get('shop') || '', 60);
     const item = cleanText(url.searchParams.get('item') || '', 40);
